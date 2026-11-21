@@ -8,6 +8,8 @@ const titleFilter = document.getElementById('kanban-search');
 
 const dueDateFilter = document.getElementById('kanban-due-date');
 
+const resetFilter = document.getElementById('kanban-reset');
+
 function formatDate(date) {
     return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' +
         String(date.getDate()).padStart(2, '0');
@@ -54,9 +56,20 @@ function applyFilters() {
         card.hidden = priorityMismatch || titleMismatch || dueDateMismatch;
     });
 
+    resetFilter.disabled = selectedPriority === '' && chosenTitle === '' && selectedDueDate === '';
+
     updateColumns();
 }
+
+resetFilter.addEventListener('click', () => {
+    priorityFilter.value = '';
+    titleFilter.value = '';
+    dueDateFilter.value = '';
+    applyFilters();
+});
 
 priorityFilter.addEventListener('change', applyFilters);
 titleFilter.addEventListener('input', applyFilters);
 dueDateFilter.addEventListener('change', applyFilters);
+
+applyFilters();

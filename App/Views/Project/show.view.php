@@ -113,6 +113,12 @@ $progress = $totalTasks > 0
             <option value="medium">Stredná</option>
             <option value="low">Nízka</option>
         </select>
+
+        <button type="button" id="kanban-reset">
+            <img src="<?= $link->asset('assets/icons/rotate-ccw.svg') ?>"
+                 alt="" width="15" height="15">
+            Vymazať filtre
+        </button>
     </div>
 
 
