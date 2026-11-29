@@ -238,4 +238,18 @@ $progress = $totalTasks > 0
 
 </div>
 
+<dialog id="task-preview" class="modal">
+    <div class="modal-header">
+        <h3 id="task-preview-title"></h3>
+
+        <button type="button" id="task-preview-close"
+                class="modal-close" aria-label="Zavrieť náhľad">
+            &times;
+        </button>
+    </div>
+    <p id="task-preview-description"></p>
+    <span id="task-preview-priority" class="task-priority"></span>
+</dialog>
+
 <script src="<?= $link->asset('js/kanban-filters.js') ?>" defer></script>
+<script src="<?= $link->asset('js/task-preview.js') ?>" defer></script>

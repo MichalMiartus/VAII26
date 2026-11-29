@@ -1,13 +1,8 @@
 const priorityFilter = document.getElementById('kanban-priority');
-
 const cards = document.querySelectorAll('.task-card');
-
 const columns = document.querySelectorAll('.kanban-column');
-
 const titleFilter = document.getElementById('kanban-search');
-
 const dueDateFilter = document.getElementById('kanban-due-date');
-
 const resetFilter = document.getElementById('kanban-reset');
 
 function formatDate(date) {
