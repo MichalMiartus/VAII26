@@ -61,4 +61,22 @@ class Project extends Model
     {
         return $this->getAllRelated(Task::class, 'project_id');
     }
+
+
+    public static function getForUser(int $userId): array
+    {
+        if ($userId <= 0) {
+            return [];
+        }
+
+        return self::getAll(
+            'id IN (
+            SELECT project_id
+            FROM project_members
+            WHERE user_id = ?
+        )',
+            [$userId]
+        );
+    }
+
 }

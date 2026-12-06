@@ -8,38 +8,57 @@ use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 use Framework\Http\HttpException;
+use App\Auth\ProjectPermissions;
+use App\Security\Csrf;
 
 class TaskController extends BaseController
 {
+    public function authorize(Request $request, string $action): bool
+    {
+        return $this->user->isLoggedIn();
+    }
+
     public function index(Request $request): Response
     {
-        $tasks = Task::getAll();
-
-        return $this->html([
-            'tasks' => $tasks
-        ]);
+        throw new HttpException(404);
     }
 
 
     public function add(Request $request): Response
     {
+        $projects = $this->getEditableProjects();
+
+        if (empty($projects)) {
+            throw new HttpException(403);
+        }
+
         $task = new Task();
 
-        $projectId = filter_var(
-            $request->get('project_id'),
-            FILTER_VALIDATE_INT
-        );
+        if ($request->get('project_id') !== null) {
+            $projectId = filter_var(
+                $request->get('project_id'),
+                FILTER_VALIDATE_INT
+            );
 
-        if (is_int($projectId) && $projectId > 0) {
-            if (Project::getOne($projectId) !== null) {
-                $task->setProjectId($projectId);
+            if (!is_int($projectId) || $projectId <= 0) {
+                throw new HttpException(400);
             }
+
+            if (!ProjectPermissions::canEditTasks(
+                $this->user->getId(),
+                $projectId
+            )) {
+                throw new HttpException(404);
+            }
+
+            $task->setProjectId($projectId);
         }
 
         return $this->html([
             'task' => $task,
-            'projects' => Project::getAll(),
-            'errors' => []
+            'projects' => $projects,
+            'errors' => [],
+            'csrfToken' => Csrf::token($this->app->getSession())
         ], 'form');
     }
 
@@ -48,6 +67,10 @@ class TaskController extends BaseController
     {
         if (!$request->isPost()) {
             throw new HttpException(405);
+        }
+
+        if (!Csrf::isValid($request, $this->app->getSession())) {
+            throw new HttpException(403);
         }
 
         $title = trim((string)$request->post('title'));
@@ -77,11 +100,19 @@ class TaskController extends BaseController
             throw new HttpException(400);
         }
 
+        if (!ProjectPermissions::canEditTasks(
+            $this->user->getId(),
+            $projectId
+        )) {
+            throw new HttpException(403);
+        }
+
         $id = (int)$request->post('id');
 
         if ($request->isAjax() && $id <= 0) {
             throw new HttpException(400);
         }
+
 
         if ($id > 0) {
             $task = Task::getOne($id);
@@ -89,9 +120,14 @@ class TaskController extends BaseController
             if ($task === null) {
                 throw new HttpException(404);
             }
+
+            if ($task->getProjectId() !== $projectId) {
+                throw new HttpException(404);
+            }
         } else {
             $task = new Task();
         }
+
 
         $task->setTitle($title);
         $task->setDescription($request->post('description') ?: null);
@@ -116,8 +152,11 @@ class TaskController extends BaseController
             ]);
         }
 
-        return $this->redirect($this->url('task.index'));
+        return $this->redirect(
+            $this->url('project.show', ['id' => $projectId])
+        );
     }
+
 
     public function edit(Request $request): Response
     {
@@ -129,17 +168,38 @@ class TaskController extends BaseController
             throw new HttpException(404);
         }
 
+        $projectId = $task->getProjectId();
+
+        if (!ProjectPermissions::canEditTasks(
+            $this->user->getId(),
+            $projectId
+        )) {
+            throw new HttpException(404);
+        }
+
+        $project = Project::getOne($projectId);
+
+        if ($project === null) {
+            throw new HttpException(404);
+        }
+
         return $this->html([
             'task' => $task,
-            'projects' => Project::getAll(),
-            'errors' => []
+            'projects' => [$project],
+            'errors' => [],
+            'csrfToken' => Csrf::token($this->app->getSession())
         ], 'form');
     }
+
 
     public function delete(Request $request): Response
     {
         if (!$request->isPost()) {
             throw new HttpException(405);
+        }
+
+        if (!Csrf::isValid($request, $this->app->getSession())) {
+            throw new HttpException(403);
         }
 
         $id = (int)$request->post('id');
@@ -149,8 +209,36 @@ class TaskController extends BaseController
             throw new HttpException(404);
         }
 
+        $projectId = $task->getProjectId();
+
+        if (!ProjectPermissions::canEditTasks(
+            $this->user->getId(),
+            $projectId
+        )) {
+            throw new HttpException(404);
+        }
+
         $task->delete();
 
-        return $this->redirect($this->url('task.index'));
+        return $this->redirect(
+            $this->url('project.show', ['id' => $projectId])
+        );
     }
+
+
+    private function getEditableProjects(): array
+    {
+        $userId = $this->user->getId();
+
+        return array_values(
+            array_filter(
+                Project::getForUser($userId),
+                fn(Project $project) => ProjectPermissions::canEditTasks(
+                    $userId,
+                    $project->getId()
+                )
+            )
+        );
+    }
+
 }

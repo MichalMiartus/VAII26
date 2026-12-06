@@ -1,7 +1,10 @@
 <?php
 /** @var \Framework\Support\View $view */
+
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var \Framework\Auth\AppUser $user */
 /** @var \App\Models\Project[] $projects */
+/** @var string $csrfToken */
 
 $view->setLayout('vybavto');
 ?>
@@ -20,19 +23,29 @@ $view->setLayout('vybavto');
         </a>
     </div>
 
-    <?php if (empty($projects)): ?>
+    <?php
+    if (empty($projects)): ?>
 
         <div class="projects-empty">
             <h2>Zatiaľ nemáš žiadne projekty</h2>
             <p>Vytvor svoj prvý projekt a začni organizovať úlohy.</p>
         </div>
 
-    <?php else: ?>
+    <?php
+    else: ?>
 
         <div class="projects-grid">
 
-            <?php foreach ($projects as $project): ?>
-                <?php $projectTasks = $project->getTasks(); ?>
+            <?php
+            foreach ($projects as $project): ?>
+                <?php
+                $projectTasks = $project->getTasks();
+
+                $canManageProject = \App\Auth\ProjectPermissions::canManageProject(
+                        $user->getId(),
+                        $project->getId()
+                );
+                ?>
 
                 <article class="project-card"
                          id="project-<?= $project->getId() ?>">
@@ -49,11 +62,13 @@ $view->setLayout('vybavto');
                         </span>
                     </div>
 
-                    <?php if ($project->getDescription()): ?>
+                    <?php
+                    if ($project->getDescription()): ?>
                         <p class="projects-description">
                             <?= e($project->getDescription()) ?>
                         </p>
-                    <?php endif; ?>
+                    <?php
+                    endif; ?>
 
                     <div class="projects-tasks">
                         <h3>
@@ -63,54 +78,70 @@ $view->setLayout('vybavto');
                             </span>
                         </h3>
 
-                        <?php if (empty($projectTasks)): ?>
+                        <?php
+                        if (empty($projectTasks)): ?>
                             <p class="projects-no-tasks">
                                 Projekt zatiaľ nemá žiadne úlohy.
                             </p>
-                        <?php else: ?>
+                        <?php
+                        else: ?>
                             <ul class="projects-task-list">
-                                <?php foreach ($projectTasks as $task): ?>
+                                <?php
+                                foreach ($projectTasks as $task): ?>
                                     <li>
                                         <span class="projects-task-dot"></span>
                                         <?= e($task->getTitle() ?? '') ?>
                                     </li>
-                                <?php endforeach; ?>
+                                <?php
+                                endforeach; ?>
                             </ul>
-                        <?php endif; ?>
+                        <?php
+                        endif; ?>
                     </div>
 
-                    <div class="projects-actions">
-                        <a class="projects-edit-button"
-                           href="<?= $link->url('project.edit', [
-                                   'id' => $project->getId()
-                           ]) ?>">
-                            Upraviť
-                        </a>
+                    <?php
+                    if ($canManageProject): ?>
 
-                        <form method="post"
-                              action="<?= $link->url('project.delete') ?>"
-                              data-project-name="<?= e($project->getName() ?? '') ?>"
-                              data-task-count="<?= count($projectTasks) ?>"
-                              onsubmit="return confirm(`Naozaj chceš odstrániť projekt „${this.dataset.projectName}“ a všetky jeho úlohy (${this.dataset.taskCount})? Túto akciu nemožno vrátiť späť.`);">
+                        <div class="projects-actions">
+                            <a class="projects-edit-button"
+                               href="<?= $link->url('project.edit', [
+                                       'id' => $project->getId()
+                               ]) ?>">
+                                Upraviť
+                            </a>
 
-                            <input type="hidden"
-                                   name="id"
-                                   value="<?= $project->getId() ?>">
+                            <form method="post"
+                                  action="<?= $link->url('project.delete') ?>"
+                                  data-project-name="<?= e($project->getName() ?? '') ?>"
+                                  data-task-count="<?= count($projectTasks) ?>"
+                                  onsubmit="return confirm(`Naozaj chceš odstrániť projekt „${this.dataset.projectName}“ a všetky jeho úlohy (${this.dataset.taskCount})? Túto akciu nemožno vrátiť späť.`);">
 
-                            <button class="projects-delete-button"
-                                    type="submit">
-                                Odstrániť
-                            </button>
-                        </form>
-                    </div>
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="<?= e($csrfToken) ?>">
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="<?= $project->getId() ?>">
+
+                                <button class="projects-delete-button"
+                                        type="submit">
+                                    Odstrániť
+                                </button>
+                            </form>
+                        </div>
+
+                    <?php
+                    endif; ?>
 
                 </article>
 
-            <?php endforeach; ?>
+            <?php
+            endforeach; ?>
 
         </div>
 
-    <?php endif; ?>
+    <?php
+    endif; ?>
 
 </div>
-

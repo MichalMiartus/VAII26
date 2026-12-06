@@ -1,7 +1,9 @@
 <?php
 /** @var \Framework\Support\View $view */
+
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \App\Models\Project $project */
+/** @var \App\Security\Csrf $csrfToken */
 
 $view->setLayout('vybavto');
 ?>
@@ -11,6 +13,9 @@ $view->setLayout('vybavto');
 </h1>
 
 <form class="task-form" method="post" action="<?= $link->url('project.save') ?>">
+    <input type="hidden"
+           name="csrf_token"
+           value="<?= e($csrfToken) ?>">
     <input type="hidden" name="id" value="<?= $project->getId() ?>">
 
     <label for="name">Názov projektu</label>

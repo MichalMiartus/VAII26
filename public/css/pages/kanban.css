@@ -154,6 +154,10 @@
     box-shadow: var(--shadow-card-hover);
 }
 
+.task-card--readonly {
+    cursor: default;
+}
+
 .task-card h4 {
     font-size: 14px;
     font-weight: 600;
@@ -366,6 +370,26 @@
     width: 15px;
     height: 15px;
 }
+
+
+.project-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #eeeeee;
+    color: #666;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.project-role strong {
+    color: #222;
+    font-weight: 600;
+}
+
 
 /* Kanban and its filters own their responsive behavior. */
 @media (max-width: 1200px) {

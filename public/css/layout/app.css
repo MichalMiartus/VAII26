@@ -161,8 +161,17 @@
     line-height: 36px;
 }
 
+.user-logout-link {
+    margin-left: 16px;
+    font-size: 14px;
+    color: var(--color-text-soft);
+    text-decoration: none;
+}
 
-/* The app shell adapts regardless of the active page. */
+.user-logout-link:hover {
+    text-decoration: underline;
+}
+
 @media (max-width: 768px) {
     .app-container {
         grid-template-columns: minmax(0, 1fr);

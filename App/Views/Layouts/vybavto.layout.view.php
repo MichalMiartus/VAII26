@@ -1,11 +1,14 @@
 <?php
 /** @var \Framework\Support\LinkGenerator $link */
 
+/** @var \Framework\Auth\AppUser $user */
 /** @var string $contentHTML */
+
 $currentController = strtolower($_GET['c'] ?? 'home');
 $currentAction = strtolower($_GET['a'] ?? 'index');
-$sidebarProjects = \App\Models\Project::getAll();
-
+$sidebarProjects = \App\Models\Project::getForUser(
+        $user->isLoggedIn() ? $user->getId() : 0
+);
 $pageStyles = match (true) {
     $currentController === 'home'
     && $currentAction === 'index'
@@ -34,6 +37,10 @@ $pageStyles = match (true) {
     $currentController === 'project'
     && in_array($currentAction, ['add', 'edit'], true)
     => ['components/forms.css'],
+
+    $currentController === 'member'
+    && $currentAction === 'index'
+    => ['pages/members.css'],
 
     default => [],
 };
@@ -69,13 +76,6 @@ $pageStyles = match (true) {
                        class="<?= $currentAction === 'index' && $currentController === 'home' ? 'active' : '' ?>"
                             <?= $currentAction === 'index' && $currentController === 'home' ? 'aria-current="page"' : '' ?>>
                         Dashboard
-                    </a>
-                </li>
-                <li>
-                    <a href="<?= $link->url('task.index') ?>"
-                       class="<?= $currentController === 'task' ? 'active' : '' ?>"
-                            <?= $currentController === 'task' && $currentAction === 'index' ? 'aria-current="page"' : '' ?>>
-                        Moje úlohy
                     </a>
                 </li>
                 <li>
@@ -130,9 +130,15 @@ $pageStyles = match (true) {
         </button>
         <button type="button" class="user-menu-toggle">
             <span class="avatar"></span>
-            <span class="user-name">Michal Miartuš</span>
+            <span class="user-name">
+                <?= e($user->getName() ?? '') ?>
+            </span>
             <span class="user-menu-arrow">▼</span>
         </button>
+        <a href="<?= e($link->url('auth.logout')) ?>"
+           class="user-logout-link">
+            Odhlásiť sa
+        </a>
     </header>
 
     <main>

@@ -1,14 +1,21 @@
 <?php
 /** @var \Framework\Support\View $view */
+
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \App\Models\Task $task */
 /** @var \App\Models\Project[] $projects */
+/** @var \App\Security\Csrf $csrfToken */
 $view->setLayout('vybavto');
 ?>
 
 <h1 class="task-page-title"><?= $task->getId() === null ? 'Nová úloha' : 'Upraviť úlohu' ?></h1>
 
 <form class="task-form" method="post" action="<?= $link->url('task.save') ?>">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="<?= e($csrfToken) ?>">
+
     <input type="hidden" name="id" value="<?= $task->getId() ?>">
 
     <label for="title">Názov úlohy</label>
@@ -40,12 +47,14 @@ $view->setLayout('vybavto');
     <select id="project_id" name="project_id" required>
         <option value="">Vyber projekt</option>
 
-        <?php foreach ($projects as $project): ?>
+        <?php
+        foreach ($projects as $project): ?>
             <option value="<?= $project->getId() ?>"
                     <?= $task->getProjectId() === $project->getId() ? 'selected' : '' ?>>
                 <?= e($project->getName() ?? '') ?>
             </option>
-        <?php endforeach; ?>
+        <?php
+        endforeach; ?>
     </select>
 
     <button type="submit">

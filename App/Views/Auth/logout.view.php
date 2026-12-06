@@ -1,17 +1,36 @@
 <?php
 
-/** @var \Framework\Support\LinkGenerator $link */
 /** @var \Framework\Support\View $view */
+
+/** @var \Framework\Support\LinkGenerator $link */
+/** @var string $csrfToken */
 
 $view->setLayout('auth');
 ?>
 
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-sm-9 col-md-7 col-lg-5">
-            You have logged out. <br>
-            Again <a href="<?= App\Configuration::LOGIN_URL ?>">log in</a> or return <a
-                    href="<?= $link->url("home.index") ?>">back</a> to the home page?
-        </div>
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+
+        <h2 class="mb-3">Odhlásenie</h2>
+
+        <p>Naozaj sa chceš odhlásiť z VybavTo?</p>
+
+        <form method="post"
+              action="<?= e($link->url('auth.logout')) ?>">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="<?= e($csrfToken) ?>">
+
+            <button type="submit" class="btn btn-dark">
+                Odhlásiť sa
+            </button>
+
+            <a href="<?= e($link->url('home.index')) ?>"
+               class="btn btn-outline-secondary">
+                Zrušiť
+            </a>
+        </form>
+
     </div>
 </div>

@@ -3,6 +3,7 @@
 
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \App\Models\Task[] $tasks */
+/** @var \App\Security\Csrf $csrfToken */
 
 $view->setLayout('vybavto');
 
@@ -124,6 +125,10 @@ $priorityLabels = [
 
                             <form method="post"
                                   action="<?= $link->url('task.delete') ?>">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="<?= e($csrfToken) ?>">
 
                                 <input type="hidden"
                                        name="id"
