@@ -5,6 +5,7 @@
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \App\Models\Project $project */
 /** @var \App\Models\Task[] $tasks */
+/** @var string $csrfToken */
 
 $view->setLayout('vybavto');
 
@@ -302,6 +303,11 @@ if ($canEditTasks): ?>
         <form id="task-edit-form"
               method="post"
               action="<?= $link->url('task.save') ?>">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="<?= e($csrfToken) ?>">
+
 
             <input type="hidden" id="task-edit-id" name="id">
 

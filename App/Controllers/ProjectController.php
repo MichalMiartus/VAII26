@@ -50,11 +50,28 @@ class ProjectController extends BaseController
             throw new HttpException(403);
         }
 
-        $name = trim((string)$request->post('name'));
-        $description = trim((string)$request->post('description'));
-        $type = (string)$request->post('type');
+
+        $nameInput = $request->post('name');
+        $descriptionInput = $request->post('description');
+        $typeInput = $request->post('type');
+        $idInput = $request->post('id');
+
+        if (!is_string($nameInput)
+            || !is_string($typeInput)
+            || ($descriptionInput !== null
+                && !is_string($descriptionInput))) {
+            throw new HttpException(400);
+        }
+
+        $name = trim($nameInput);
+        $description = trim($descriptionInput ?? '');
+        $type = $typeInput;
 
         if ($name === '' || mb_strlen($name) > 150) {
+            throw new HttpException(400);
+        }
+
+        if (mb_strlen($description) > 10000) {
             throw new HttpException(400);
         }
 
@@ -62,8 +79,18 @@ class ProjectController extends BaseController
             throw new HttpException(400);
         }
 
-        $id = (int)$request->post('id');
-        $isNew = $id <= 0;
+        if ($idInput === null || $idInput === '') {
+            $id = 0;
+        } else {
+            $id = filter_var($idInput, FILTER_VALIDATE_INT);
+
+            if (!is_int($id) || $id < 0) {
+                throw new HttpException(400);
+            }
+        }
+
+        $isNew = $id === 0;
+
 
         if (!$isNew) {
             $project = Project::getOne($id);
@@ -73,6 +100,17 @@ class ProjectController extends BaseController
             }
 
             $this->requireOwner($id);
+
+            if ($project->getType() === 'team' && $type === 'personal') {
+                $otherMembers = ProjectMember::getCount(
+                    'project_id = ? AND user_id <> ?',
+                    [$id, $this->user->getId()]
+                );
+
+                if ($otherMembers > 0) {
+                    throw new HttpException(400);
+                }
+            }
         } else {
             $project = new Project();
             $project->setCreatedAt(date('Y-m-d H:i:s'));
@@ -123,9 +161,17 @@ class ProjectController extends BaseController
 
         $this->requireOwner($id);
 
+
+        $hasOtherMembers = $project->getType() === 'team'
+            && ProjectMember::getCount(
+                'project_id = ? AND user_id <> ?',
+                [$id, $this->user->getId()]
+            ) > 0;
+
         return $this->html([
             'project' => $project,
-            'csrfToken' => Csrf::token($this->app->getSession())
+            'csrfToken' => Csrf::token($this->app->getSession()),
+            'hasOtherMembers' => $hasOtherMembers
         ], 'form');
     }
 

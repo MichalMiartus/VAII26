@@ -113,10 +113,19 @@ class MemberController extends BaseController
             throw new HttpException(404);
         }
 
-        $email = trim((string)$request->post('email'));
-        $role = (string)$request->post('role');
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)
+        $emailInput = $request->post('email');
+        $roleInput = $request->post('role');
+
+        if (!is_string($emailInput) || !is_string($roleInput)) {
+            throw new HttpException(400);
+        }
+
+        $email = mb_strtolower(trim($emailInput));
+        $role = $roleInput;
+
+        if (strlen($email) > 255
+            || !filter_var($email, FILTER_VALIDATE_EMAIL)
             || !in_array($role, ['editor', 'viewer'], true)) {
             throw new HttpException(400);
         }
@@ -169,7 +178,7 @@ class MemberController extends BaseController
             FILTER_VALIDATE_INT
         );
 
-        $newRole = (string)$request->post('role');
+        $newRole = $request->post('role');
 
         if (!is_int($projectId) || $projectId <= 0
             || !is_int($memberUserId) || $memberUserId <= 0) {
@@ -187,7 +196,8 @@ class MemberController extends BaseController
             throw new HttpException(404);
         }
 
-        if (!in_array($newRole, ['editor', 'viewer'], true)) {
+        if (!is_string($newRole)
+            || !in_array($newRole, ['editor', 'viewer'], true)) {
             throw new HttpException(400);
         }
 

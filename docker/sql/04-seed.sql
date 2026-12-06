@@ -1,5 +1,4 @@
 -- Testovací používatelia VybavTo
--- Heslo všetkých účtov: VybavTo2026!
 -- Hash bol vytvorený pomocou PHP password_hash().
 
 INSERT INTO users (name, email, password_hash, created_at)

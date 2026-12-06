@@ -73,19 +73,65 @@ class TaskController extends BaseController
             throw new HttpException(403);
         }
 
-        $title = trim((string)$request->post('title'));
+
+        $titleInput = $request->post('title');
+
+        if (!is_string($titleInput)) {
+            throw new HttpException(400);
+        }
+
+        $title = trim($titleInput);
 
         if ($title === '' || mb_strlen($title) > 255) {
             throw new HttpException(400);
         }
 
-        $status = (string)$request->post('status');
-        $priority = (string)$request->post('priority');
+
+        $descriptionInput = $request->post('description');
+
+        if ($descriptionInput !== null && !is_string($descriptionInput)) {
+            throw new HttpException(400);
+        }
+
+        $description = trim($descriptionInput ?? '');
+
+        if (mb_strlen($description) > 10000) {
+            throw new HttpException(400);
+        }
+
+
+        $status = $request->post('status');
+        $priority = $request->post('priority');
+
+        if (!is_string($status) || !is_string($priority)) {
+            throw new HttpException(400);
+        }
+
 
         if (!in_array($status, ['todo', 'in_progress', 'done'], true)
             || !in_array($priority, ['low', 'medium', 'high'], true)) {
             throw new HttpException(400);
         }
+
+
+        $dueDateInput = $request->post('due_date');
+
+        if ($dueDateInput !== null && !is_string($dueDateInput)) {
+            throw new HttpException(400);
+        }
+
+        $dueDate = trim($dueDateInput ?? '');
+
+        if ($dueDate !== '') {
+            $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $dueDate);
+
+            if ($date === false
+                || $date->format('Y-m-d') !== $dueDate
+                || (int)$date->format('Y') < 1000) {
+                throw new HttpException(400);
+            }
+        }
+
 
         $projectId = filter_var(
             $request->post('project_id'),
@@ -107,7 +153,19 @@ class TaskController extends BaseController
             throw new HttpException(403);
         }
 
-        $id = (int)$request->post('id');
+
+        $idInput = $request->post('id');
+
+        if ($idInput === null || $idInput === '') {
+            $id = 0;
+        } else {
+            $id = filter_var($idInput, FILTER_VALIDATE_INT);
+
+            if (!is_int($id) || $id < 0) {
+                throw new HttpException(400);
+            }
+        }
+
 
         if ($request->isAjax() && $id <= 0) {
             throw new HttpException(400);
@@ -130,10 +188,10 @@ class TaskController extends BaseController
 
 
         $task->setTitle($title);
-        $task->setDescription($request->post('description') ?: null);
+        $task->setDescription($description === '' ? null : $description);
         $task->setStatus($status);
         $task->setPriority($priority);
-        $task->setDueDate($request->post('due_date') ?: null);
+        $task->setDueDate($dueDate === '' ? null : $dueDate);
         $task->setProjectId($projectId);
 
         $task->save();
