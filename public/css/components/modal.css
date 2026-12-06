@@ -42,3 +42,156 @@
     background: #f3f4f6;
     color: #111827;
 }
+
+
+.task-preview-modal {
+    width: 520px;
+    max-width: calc(100vw - 32px);
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.task-preview-modal .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.task-preview-modal .modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.task-preview-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.task-preview-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #777;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.task-preview-details {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(130px, 1fr)
+    );
+    gap: 20px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e8e8e8;
+}
+
+.task-preview-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+/* Formulár úpravy úlohy */
+
+#task-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+#task-edit-form .task-preview-section {
+    gap: 8px;
+}
+
+#task-edit-form input:not([type="hidden"]),
+#task-edit-form textarea,
+#task-edit-form select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: white;
+    font: inherit;
+    font-size: 14px;
+}
+
+#task-edit-form textarea {
+    resize: vertical;
+}
+
+.task-edit-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 0;
+}
+
+.task-edit-due {
+    grid-column: 1 / -1;
+}
+
+
+.task-edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid #e8e8e8;
+}
+
+.task-edit-actions button {
+    min-height: 40px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background-color 0.2s;
+}
+
+.task-edit-actions button:focus-visible {
+    outline: 2px solid #333;
+    outline-offset: 3px;
+}
+
+#task-edit-cancel {
+    background: transparent;
+    color: #555;
+}
+
+#task-edit-cancel:hover {
+    background: #f3f4f6;
+}
+
+#task-edit-save {
+    background: #171717;
+    color: white;
+}
+
+#task-edit-save:hover:not(:disabled) {
+    background: #383838;
+}
+
+#task-edit-save:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+@media (max-width: 420px) {
+    .task-edit-details {
+        grid-template-columns: 1fr;
+    }
+}

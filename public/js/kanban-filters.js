@@ -6,7 +6,8 @@ const dueDateFilter = document.getElementById('kanban-due-date');
 const resetFilter = document.getElementById('kanban-reset');
 
 function formatDate(date) {
-    return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' +
+    return date.getFullYear() + '-' +
+        String(date.getMonth() + 1).padStart(2, '0') + '-' +
         String(date.getDate()).padStart(2, '0');
 }
 
@@ -17,6 +18,12 @@ function updateColumns() {
 
         const num = column.querySelector('.column-count');
         num.textContent = visibleCards.length.toString();
+
+        const emptyColumnMessage = column.querySelector('.kanban-empty');
+
+        if (emptyColumnMessage) {
+            emptyColumnMessage.hidden = allCards.length > 0;
+        }
 
         const emptyMessage = column.querySelector('.kanban-filter-empty');
         emptyMessage.hidden = allCards.length === 0 || visibleCards.length !== 0;
@@ -41,17 +48,30 @@ function applyFilters() {
         const taskDueDate = card.dataset.dueDate;
         const taskStatus = card.dataset.status;
 
-        const priorityMismatch = selectedPriority !== taskPriority && selectedPriority !== '';
-        const titleMismatch = !taskTitle.toLowerCase().includes(chosenTitle.toLowerCase());
-        const dueDateMismatch = (selectedDueDate === 'no-date' && taskDueDate !== '') ||
+        const priorityMismatch =
+            selectedPriority !== taskPriority && selectedPriority !== '';
+
+        const titleMismatch =
+            !taskTitle.toLowerCase().includes(chosenTitle.toLowerCase());
+
+        const dueDateMismatch =
+            (selectedDueDate === 'no-date' && taskDueDate !== '') ||
             (selectedDueDate === 'today' && taskDueDate !== todayDate) ||
-            (selectedDueDate === 'overdue' && (taskStatus === 'done' || taskDueDate >= todayDate || taskDueDate === '')) ||
-            (selectedDueDate === 'next-7-days' && (taskDueDate < todayDate || taskDueDate > nextWeekDate));
+            (selectedDueDate === 'overdue' &&
+                (taskStatus === 'done' ||
+                    taskDueDate >= todayDate ||
+                    taskDueDate === '')) ||
+            (selectedDueDate === 'next-7-days' &&
+                (taskDueDate < todayDate ||
+                    taskDueDate > nextWeekDate));
 
         card.hidden = priorityMismatch || titleMismatch || dueDateMismatch;
     });
 
-    resetFilter.disabled = selectedPriority === '' && chosenTitle === '' && selectedDueDate === '';
+    resetFilter.disabled =
+        selectedPriority === '' &&
+        chosenTitle === '' &&
+        selectedDueDate === '';
 
     updateColumns();
 }

@@ -44,21 +44,20 @@ class TaskController extends BaseController
     }
 
 
-
     public function save(Request $request): Response
     {
         if (!$request->isPost()) {
             throw new HttpException(405);
         }
 
-        $title = trim((string) $request->post('title'));
+        $title = trim((string)$request->post('title'));
 
         if ($title === '' || mb_strlen($title) > 255) {
             throw new HttpException(400);
         }
 
-        $status = (string) $request->post('status');
-        $priority = (string) $request->post('priority');
+        $status = (string)$request->post('status');
+        $priority = (string)$request->post('priority');
 
         if (!in_array($status, ['todo', 'in_progress', 'done'], true)
             || !in_array($priority, ['low', 'medium', 'high'], true)) {
@@ -78,7 +77,11 @@ class TaskController extends BaseController
             throw new HttpException(400);
         }
 
-        $id = (int) $request->post('id');
+        $id = (int)$request->post('id');
+
+        if ($request->isAjax() && $id <= 0) {
+            throw new HttpException(400);
+        }
 
         if ($id > 0) {
             $task = Task::getOne($id);
@@ -99,12 +102,26 @@ class TaskController extends BaseController
 
         $task->save();
 
+        if ($request->isAjax()) {
+            return $this->json([
+                'success' => true,
+                'task' => [
+                    'id' => $task->getId(),
+                    'title' => $task->getTitle(),
+                    'description' => $task->getDescription(),
+                    'status' => $task->getStatus(),
+                    'priority' => $task->getPriority(),
+                    'due_date' => $task->getDueDate()
+                ]
+            ]);
+        }
+
         return $this->redirect($this->url('task.index'));
     }
 
     public function edit(Request $request): Response
     {
-        $id = (int) $request->get('id');
+        $id = (int)$request->get('id');
 
         $task = Task::getOne($id);
 
@@ -125,7 +142,7 @@ class TaskController extends BaseController
             throw new HttpException(405);
         }
 
-        $id = (int) $request->post('id');
+        $id = (int)$request->post('id');
         $task = Task::getOne($id);
 
         if ($task === null) {
