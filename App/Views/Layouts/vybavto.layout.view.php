@@ -18,14 +18,6 @@ $pageStyles = match (true) {
     && $currentAction === 'project'
     => ['pages/kanban.css'],
 
-    $currentController === 'task'
-    && $currentAction === 'index'
-    => ['pages/tasks.css'],
-
-    $currentController === 'task'
-    && in_array($currentAction, ['add', 'edit'], true)
-    => ['components/forms.css'],
-
     $currentController === 'project'
     && $currentAction === 'index'
     => ['pages/projects.css'],

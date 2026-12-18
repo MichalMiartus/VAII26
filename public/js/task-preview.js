@@ -12,11 +12,32 @@ const taskPreviewStatus = document.getElementById('task-edit-status');
 const taskPreviewDueDate = document.getElementById('task-edit-due-date');
 const taskEditForm = document.getElementById('task-edit-form');
 
+const createTaskButton = document.getElementById('task-create');
+const taskHeading = document.getElementById('task-edit-heading');
+const deleteTaskButton = document.getElementById('task-delete');
+
+let isCreatingTask = false;
+
 const priorities = {
     low: 'Nízka priorita',
     medium: 'Stredná priorita',
     high: 'Vysoká priorita'
 };
+
+function setTaskMode(isNew) {
+    isCreatingTask = isNew;
+
+    taskHeading.textContent = isNew
+        ? 'Nová úloha'
+        : 'Upraviť úlohu';
+
+    saveDialogButton.textContent = isNew
+        ? 'Vytvoriť úlohu'
+        : 'Uložiť zmeny';
+
+    deleteTaskButton.hidden = isNew;
+    deleteTaskButton.disabled = isNew;
+}
 
 function formatDateString(dueDate) {
     if (!dueDate) {
@@ -156,8 +177,29 @@ function closeDialog() {
     dialog.close();
 }
 
+
+createTaskButton.addEventListener('click', () => {
+    if (saveDialogButton.disabled) {
+        return;
+    }
+
+    taskEditForm.reset();
+
+    taskPreviewId.value = '';
+    taskPreviewPriority.value = 'medium';
+    taskPreviewStatus.value = 'todo';
+
+    setTaskMode(true);
+    dialog.showModal();
+});
+
 taskCards.forEach(taskCard => {
     taskCard.addEventListener('click', () => {
+        if (saveDialogButton.disabled) {
+            return;
+        }
+
+        setTaskMode(false);
         taskPreviewId.value = taskCard.dataset.taskId;
         taskPreviewTitle.value = taskCard.querySelector('.kanban-task-title').textContent.trim();
 
@@ -183,10 +225,19 @@ closeDialogButton.addEventListener('click', closeDialog);
 cancelDialogButton.addEventListener('click', closeDialog);
 
 taskEditForm.addEventListener('submit', async (event) => {
+    if (saveDialogButton.disabled) {
+        event.preventDefault();
+        return;
+    }
+
     if (event.submitter?.id === 'task-delete') {
-        if (saveDialogButton.disabled || !taskPreviewId.value) {
+        if (isCreatingTask || !taskPreviewId.value) {
             event.preventDefault();
         }
+        return;
+    }
+
+    if (isCreatingTask) {
         return;
     }
 

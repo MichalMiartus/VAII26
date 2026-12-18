@@ -23,46 +23,6 @@ class TaskController extends BaseController
         throw new HttpException(404);
     }
 
-
-    public function add(Request $request): Response
-    {
-        $projects = $this->getEditableProjects();
-
-        if (empty($projects)) {
-            throw new HttpException(403);
-        }
-
-        $task = new Task();
-
-        if ($request->get('project_id') !== null) {
-            $projectId = filter_var(
-                $request->get('project_id'),
-                FILTER_VALIDATE_INT
-            );
-
-            if (!is_int($projectId) || $projectId <= 0) {
-                throw new HttpException(400);
-            }
-
-            if (!ProjectPermissions::canEditTasks(
-                $this->user->getId(),
-                $projectId
-            )) {
-                throw new HttpException(404);
-            }
-
-            $task->setProjectId($projectId);
-        }
-
-        return $this->html([
-            'task' => $task,
-            'projects' => $projects,
-            'errors' => [],
-            'csrfToken' => Csrf::token($this->app->getSession())
-        ], 'form');
-    }
-
-
     public function save(Request $request): Response
     {
         if (!$request->isPost()) {
@@ -215,41 +175,6 @@ class TaskController extends BaseController
         );
     }
 
-
-    public function edit(Request $request): Response
-    {
-        $id = (int)$request->get('id');
-
-        $task = Task::getOne($id);
-
-        if ($task === null) {
-            throw new HttpException(404);
-        }
-
-        $projectId = $task->getProjectId();
-
-        if (!ProjectPermissions::canEditTasks(
-            $this->user->getId(),
-            $projectId
-        )) {
-            throw new HttpException(404);
-        }
-
-        $project = Project::getOne($projectId);
-
-        if ($project === null) {
-            throw new HttpException(404);
-        }
-
-        return $this->html([
-            'task' => $task,
-            'projects' => [$project],
-            'errors' => [],
-            'csrfToken' => Csrf::token($this->app->getSession())
-        ], 'form');
-    }
-
-
     public function delete(Request $request): Response
     {
         if (!$request->isPost()) {
@@ -280,22 +205,6 @@ class TaskController extends BaseController
 
         return $this->redirect(
             $this->url('project.show', ['id' => $projectId])
-        );
-    }
-
-
-    private function getEditableProjects(): array
-    {
-        $userId = $this->user->getId();
-
-        return array_values(
-            array_filter(
-                Project::getForUser($userId),
-                fn(Project $project) => ProjectPermissions::canEditTasks(
-                    $userId,
-                    $project->getId()
-                )
-            )
         );
     }
 
