@@ -183,6 +183,13 @@ closeDialogButton.addEventListener('click', closeDialog);
 cancelDialogButton.addEventListener('click', closeDialog);
 
 taskEditForm.addEventListener('submit', async (event) => {
+    if (event.submitter?.id === 'task-delete') {
+        if (saveDialogButton.disabled || !taskPreviewId.value) {
+            event.preventDefault();
+        }
+        return;
+    }
+
     event.preventDefault();
 
     if (!taskEditForm.reportValidity()) {

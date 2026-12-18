@@ -378,6 +378,15 @@ if ($canEditTasks): ?>
                 <button type="submit" id="task-edit-save">
                     Uložiť zmeny
                 </button>
+
+                <button type="submit"
+                        id="task-delete"
+                        formaction="<?= e($link->url('task.delete')) ?>"
+                        formnovalidate
+                        data-confirm-title="Odstrániť úlohu?"
+                        data-confirm="Naozaj chceš odstrániť túto úlohu? Túto akciu nemožno vrátiť späť.">
+                    Odstrániť úlohu
+                </button>
             </div>
 
         </form>

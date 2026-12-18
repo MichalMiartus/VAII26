@@ -189,6 +189,72 @@
     cursor: not-allowed;
 }
 
+.task-edit-actions {
+    flex-wrap: wrap;
+}
+
+#task-delete {
+    order: -1;
+    margin-right: auto;
+    background: transparent;
+    color: var(--color-danger);
+}
+
+#task-delete:hover {
+    background: var(--color-high-bg);
+}
+
+.confirm-modal {
+    width: min(420px, calc(100% - 32px));
+    color: var(--color-text);
+}
+
+.confirm-modal h3 {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.confirm-modal p {
+    margin-top: 12px;
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.confirm-actions button {
+    padding: 10px 16px;
+    border: 0;
+    border-radius: var(--radius-md);
+    font-weight: 500;
+}
+
+.confirm-actions button[value="cancel"] {
+    background: var(--color-hover);
+    color: var(--color-text);
+}
+
+.confirm-actions button[value="confirm"] {
+    background: var(--color-danger);
+    color: white;
+}
+
+.confirm-actions button[value="confirm"]:hover {
+    background: #991b1b;
+}
+
+@media (max-width: 480px) {
+    #task-delete {
+        width: 100%;
+        margin-right: 0;
+    }
+}
 
 @media (max-width: 420px) {
     .task-edit-details {

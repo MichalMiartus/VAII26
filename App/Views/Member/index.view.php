@@ -11,16 +11,16 @@
 $view->setLayout('vybavto');
 
 $roleLabels = [
-    'owner' => 'Vlastník',
-    'editor' => 'Editor',
-    'viewer' => 'Pozorovateľ'
+        'owner' => 'Vlastník',
+        'editor' => 'Editor',
+        'viewer' => 'Pozorovateľ'
 ];
 ?>
 
 <div class="members-page">
 
     <a href="<?= e($link->url('project.show', [
-        'id' => $project->getId()
+            'id' => $project->getId()
     ])) ?>">
         ← Späť na projekt
     </a>
@@ -129,12 +129,12 @@ $roleLabels = [
                                 aria-label="Rola používateľa <?= e($member['name']) ?>">
 
                             <option value="editor"
-                                <?= $member['role'] === 'editor' ? 'selected' : '' ?>>
+                                    <?= $member['role'] === 'editor' ? 'selected' : '' ?>>
                                 Editor
                             </option>
 
                             <option value="viewer"
-                                <?= $member['role'] === 'viewer' ? 'selected' : '' ?>>
+                                    <?= $member['role'] === 'viewer' ? 'selected' : '' ?>>
                                 Pozorovateľ
                             </option>
 
@@ -149,8 +149,7 @@ $roleLabels = [
 
                     <form class="member-remove-form"
                           method="post"
-                          action="<?= e($link->url('member.remove')) ?>"
-                          onsubmit="return confirm('Naozaj chceš odstrániť tohto člena z projektu?');">
+                          action="<?= e($link->url('member.remove')) ?>">
 
                         <input type="hidden"
                                name="csrf_token"
@@ -165,7 +164,9 @@ $roleLabels = [
                                value="<?= (int)$member['user_id'] ?>">
 
                         <button type="submit"
-                                class="member-remove-button">
+                                class="member-remove-button"
+                                data-confirm-title="Odstrániť člena?"
+                                data-confirm="Naozaj chceš odstrániť tohto člena z projektu?">
                             Odstrániť
                         </button>
 

@@ -112,10 +112,7 @@ $view->setLayout('vybavto');
 
                             <form method="post"
                                   action="<?= $link->url('project.delete') ?>"
-                                  data-project-name="<?= e($project->getName() ?? '') ?>"
-                                  data-task-count="<?= count($projectTasks) ?>"
-                                  onsubmit="return confirm(`Naozaj chceš odstrániť projekt „${this.dataset.projectName}“ a všetky jeho úlohy (${this.dataset.taskCount})? Túto akciu nemožno vrátiť späť.`);">
-
+                            >
                                 <input type="hidden"
                                        name="csrf_token"
                                        value="<?= e($csrfToken) ?>">
@@ -125,7 +122,15 @@ $view->setLayout('vybavto');
                                        value="<?= $project->getId() ?>">
 
                                 <button class="projects-delete-button"
-                                        type="submit">
+                                        type="submit"
+                                        data-confirm-title="Odstrániť projekt?"
+                                        data-confirm="<?= e(
+                                                'Naozaj chceš odstrániť projekt „' .
+                                                $project->getName() .
+                                                '“ a všetky jeho úlohy (' .
+                                                count($projectTasks) .
+                                                ')? Túto akciu nemožno vrátiť späť.'
+                                        ) ?>">
                                     Odstrániť
                                 </button>
                             </form>

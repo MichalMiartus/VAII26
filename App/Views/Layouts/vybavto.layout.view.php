@@ -63,6 +63,7 @@ $pageStyles = match (true) {
     endforeach; ?>
 
     <script src="<?= $link->asset('js/script.js') ?>" defer></script>
+    <script type="module" src="<?= $link->asset('js/confirm-dialog.js') ?>"></script>
     <title><?= \App\Configuration::APP_NAME ?></title>
 </head>
 <body>
@@ -131,8 +132,8 @@ $pageStyles = match (true) {
         <button type="button" class="user-menu-toggle">
             <span class="avatar"></span>
             <span class="user-name">
-                <?= e($user->getName() ?? '') ?>
-            </span>
+                    <?= e($user->getName() ?? '') ?>
+                </span>
             <span class="user-menu-arrow">▼</span>
         </button>
         <a href="<?= e($link->url('auth.logout')) ?>"
@@ -147,5 +148,27 @@ $pageStyles = match (true) {
         </div>
     </main>
 </div>
+
+<dialog id="confirm-dialog"
+        class="modal confirm-modal"
+        aria-labelledby="confirm-title"
+        aria-describedby="confirm-message">
+
+    <h3 id="confirm-title"></h3>
+
+    <p id="confirm-message"></p>
+
+    <form method="dialog" class="confirm-actions">
+        <button type="submit" value="cancel" autofocus>
+            Zrušiť
+        </button>
+
+        <button type="submit" value="confirm">
+            Odstrániť
+        </button>
+    </form>
+
+</dialog>
+
 </body>
 </html>
