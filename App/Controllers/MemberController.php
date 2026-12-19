@@ -122,8 +122,7 @@ class MemberController extends AuthenticatedController
         $projectId = $project->getId();
         $newRole = $request->post('role');
 
-        if (!is_string($newRole)
-            || !in_array($newRole, ['editor', 'viewer'], true)) {
+        if (!in_array($newRole, ['editor', 'viewer'], true)) {
             throw new HttpException(400);
         }
 

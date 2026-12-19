@@ -24,8 +24,6 @@ const createTaskButton = document.getElementById('task-create');
 const taskHeading = document.getElementById('task-edit-heading');
 const deleteTaskButton = document.getElementById('task-delete');
 
-let isCreatingTask = false;
-
 const priorities = {
     low: 'Nízka priorita',
     medium: 'Stredná priorita',
@@ -33,8 +31,6 @@ const priorities = {
 };
 
 function setTaskMode(isNew) {
-    isCreatingTask = isNew;
-
     if (!canEditTasks) {
         taskHeading.textContent = 'Detail úlohy';
         return;
@@ -60,105 +56,51 @@ function formatDateString(dueDate) {
 }
 
 function updateTaskCard(taskCard, task) {
+    const dueDate = formatDateString(task.due_date);
+
     taskCard.dataset.priority = task.priority;
-    taskCard.dataset.dueDate = formatDateString(task.due_date);
+    taskCard.dataset.dueDate = dueDate;
     taskCard.dataset.status = task.status;
 
     taskCard.querySelector('.kanban-task-title').textContent = task.title;
     taskCard.setAttribute('aria-label', `Upraviť úlohu ${task.title}`);
 
-    let description = taskCard.querySelector('.kanban-task-description');
+    const description = taskCard.querySelector('.kanban-task-description');
 
-    if (task.description) {
-        if (!description) {
-            description = document.createElement('p');
-            description.classList.add('kanban-task-description');
-
-            taskCard.querySelector('.kanban-task-bottom').before(description);
-        }
-
-        description.textContent = task.description;
-    } else {
-        description?.remove();
-    }
+    description.textContent = task.description ?? '';
+    description.hidden = description.textContent === '';
 
     const priority = taskCard.querySelector('.task-priority');
 
     priority.textContent = priorities[task.priority];
+    priority.className = `task-priority priority-${task.priority}`;
 
-    priority.classList.remove(
-        'priority-low',
-        'priority-medium',
-        'priority-high'
-    );
+    const dateElement = taskCard.querySelector('.kanban-task-due');
+    const dateText = dateElement.querySelector('.kanban-task-due-text');
 
-    priority.classList.add(`priority-${task.priority}`);
-
-    const dueDate = formatDateString(task.due_date);
-    let dateElement = taskCard.querySelector('.kanban-task-due');
+    dateElement.hidden = !dueDate;
 
     if (dueDate) {
-        if (!dateElement) {
-            dateElement = document.createElement('time');
-            dateElement.classList.add('kanban-task-due');
-
-            taskCard.querySelector('.kanban-task-bottom').append(dateElement);
-        }
+        const [year, month, day] = dueDate.split('-');
 
         dateElement.dateTime = dueDate;
-
-        const [year, month, day] = dueDate.split('-');
-        const formattedDate = `${Number(day)}. ${Number(month)}. ${year}`;
-
-        let icon = dateElement.querySelector('img');
-
-        if (!icon) {
-            const iconUrl = document.getElementById('project-kanban').dataset.calendarIcon;
-
-            if (iconUrl) {
-                icon = document.createElement('img');
-                icon.src = iconUrl;
-                icon.alt = '';
-                icon.width = 15;
-                icon.height = 15;
-            }
-        }
-
-        const dateText = document.createTextNode(formattedDate);
-
-        if (icon) {
-            dateElement.replaceChildren(icon, dateText);
-        } else {
-            dateElement.replaceChildren(dateText);
-        }
+        dateText.textContent = `${Number(day)}. ${Number(month)}. ${year}`;
     } else {
-        dateElement?.remove();
+        dateElement.removeAttribute('datetime');
+        dateText.textContent = '';
     }
 }
 
 function moveTaskCard(taskCard, status) {
-    const targetColumn = document.querySelector(
-        `.kanban-column[data-status="${status}"]`
+    const emptyMessage = document.querySelector(
+        `.kanban-column[data-status="${status}"] .kanban-empty`
     );
 
-    if (!targetColumn) {
+    if (!emptyMessage) {
         return false;
     }
 
-    const taskList = targetColumn.querySelector('.task-list');
-    const emptyMessage = taskList.querySelector('.kanban-empty');
-
-    if (emptyMessage) {
-        emptyMessage.before(taskCard);
-    } else {
-        const filterMessage = taskList.querySelector('.kanban-filter-empty');
-
-        if (filterMessage) {
-            filterMessage.before(taskCard);
-        } else {
-            taskList.append(taskCard);
-        }
-    }
+    emptyMessage.before(taskCard);
 
     return true;
 }
@@ -247,24 +189,19 @@ taskEditForm.addEventListener('submit', async (event) => {
     }
 
     if (event.submitter?.id === 'task-delete') {
-        if (isCreatingTask || !taskPreviewId.value) {
+        if (!taskPreviewId.value) {
             event.preventDefault();
         }
         return;
     }
 
-    if (isCreatingTask) {
+    if (!taskPreviewId.value) {
         return;
     }
 
     event.preventDefault();
 
     if (!taskEditForm.reportValidity()) {
-        return;
-    }
-
-    if (!taskPreviewId.value) {
-        alert('Chýba ID úlohy.');
         return;
     }
 

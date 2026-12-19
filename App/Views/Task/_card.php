@@ -5,7 +5,8 @@
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var bool $canEditTasks */
 /** @var array $priorities */
-
+$description = trim($task->getDescription() ?? '');
+$dueDate = $task->getDueDate() ?? '';
 ?>
 
 <article class="task-card"
@@ -25,11 +26,10 @@
         </h4>
     </div>
 
-    <?php
-    if ($task->getDescription()): ?>
-        <p class="kanban-task-description"><?= e(trim($task->getDescription())) ?></p>
-    <?php
-    endif; ?>
+    <p class="kanban-task-description"
+            <?= $description === '' ? 'hidden' : '' ?>>
+        <?= e($description) ?>
+    </p>
 
     <div class="kanban-task-bottom">
 
@@ -37,18 +37,19 @@
             <?= e($priorities[$task->getPriority()] ?? 'Neznáma priorita') ?>
         </span>
 
-        <?php
-        if ($task->getDueDate()): ?>
-            <time class="kanban-task-due"
-                  datetime="<?= e($task->getDueDate()) ?>">
+        <time class="kanban-task-due"
+                <?= $dueDate === '' ? 'hidden' : 'datetime="' . e($dueDate) . '"' ?>>
 
-                <img src="<?= $link->asset('assets/icons/calendar-days.svg') ?>"
-                     alt="" width="15" height="15">
+            <img src="<?= $link->asset('assets/icons/calendar-days.svg') ?>"
+                 alt="" width="15" height="15">
 
-                <?= e(date('j. n. Y', strtotime($task->getDueDate()))) ?>
-            </time>
-        <?php
-        endif; ?>
+            <span class="kanban-task-due-text">
+                <?= $dueDate !== ''
+                        ? e(date('j. n. Y', strtotime($dueDate)))
+                        : '' ?>
+            </span>
+
+        </time>
 
     </div>
 

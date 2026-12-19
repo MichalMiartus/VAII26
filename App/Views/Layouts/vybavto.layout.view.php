@@ -7,27 +7,12 @@
 $currentController = strtolower($_GET['c'] ?? 'home');
 $currentAction = strtolower($_GET['a'] ?? 'index');
 $sidebarProjects = \App\Support\LayoutContext::getSidebarProjects();
-$pageStyles = match (true) {
-    $currentController === 'home'
-    && $currentAction === 'index'
-    => ['pages/dashboard.css'],
-
-    $currentController === 'project'
-    && $currentAction === 'index'
-    => ['pages/projects.css'],
-
-    $currentController === 'project'
-    && $currentAction === 'show'
-    => ['pages/kanban.css'],
-
-    $currentController === 'project'
-    && in_array($currentAction, ['add', 'edit'], true)
-    => ['components/forms.css'],
-
-    $currentController === 'member'
-    && $currentAction === 'index'
-    => ['pages/members.css'],
-
+$pageStyles = match ("$currentController.$currentAction") {
+    'home.index' => ['pages/dashboard.css'],
+    'project.index' => ['pages/projects.css'],
+    'project.show' => ['pages/kanban.css'],
+    'project.add', 'project.edit' => ['components/forms.css'],
+    'member.index' => ['pages/members.css'],
     default => [],
 };
 

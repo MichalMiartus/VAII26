@@ -46,15 +46,9 @@ class TaskController extends AuthenticatedController
         if (mb_strlen($description) > 10000) {
             throw new HttpException(400);
         }
-
-
+        
         $status = $request->post('status');
         $priority = $request->post('priority');
-
-        if (!is_string($status) || !is_string($priority)) {
-            throw new HttpException(400);
-        }
-
 
         if (!in_array($status, ['todo', 'in_progress', 'done'], true)
             || !in_array($priority, ['low', 'medium', 'high'], true)) {
@@ -82,10 +76,6 @@ class TaskController extends AuthenticatedController
 
 
         $projectId = $this->requirePositiveId($request->post('project_id'));
-
-        if (!is_int($projectId) || $projectId <= 0) {
-            throw new HttpException(400);
-        }
 
         if (Project::getOne($projectId) === null) {
             throw new HttpException(400);

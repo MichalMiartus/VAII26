@@ -95,13 +95,7 @@ class ProjectController extends AuthenticatedController
 
 
         if (!$isNew) {
-            $project = Project::getOne($id);
-
-            if ($project === null) {
-                throw new HttpException(404);
-            }
-
-            $this->requireOwner($id);
+            $project = $this->requireOwnedProject($id);
 
             if ($project->getType() === 'team' && $type === 'personal') {
                 $otherMembers = ProjectMember::getCount(
@@ -155,14 +149,7 @@ class ProjectController extends AuthenticatedController
     {
         $id = $this->requirePositiveId($request->get('id'));
 
-        $project = Project::getOne($id);
-
-        if ($project === null) {
-            throw new HttpException(404);
-        }
-
-        $this->requireOwner($id);
-
+        $project = $this->requireOwnedProject($id);
 
         $hasOtherMembers = $project->getType() === 'team'
             && ProjectMember::getCount(
@@ -182,13 +169,7 @@ class ProjectController extends AuthenticatedController
         $this->requireValidPost($request);
 
         $id = $this->requirePositiveId($request->post('id'));
-        $project = Project::getOne($id);
-
-        if ($project === null) {
-            throw new HttpException(404);
-        }
-
-        $this->requireOwner($id);
+        $project = $this->requireOwnedProject($id);
 
         $attachments = [];
 
@@ -234,14 +215,19 @@ class ProjectController extends AuthenticatedController
         ]);
     }
 
-    private function requireOwner(int $projectId): void
+    private function requireOwnedProject(int $projectId): Project
     {
-        if (!ProjectPermissions::canManageProject(
-            $this->user->getId(),
-            $projectId
-        )) {
+        $project = Project::getOne($projectId);
+
+        if ($project === null ||
+            !ProjectPermissions::canManageProject(
+                $this->user->getId(),
+                $projectId
+            )) {
             throw new HttpException(404);
         }
+
+        return $project;
     }
 
 

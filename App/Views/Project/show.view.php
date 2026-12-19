@@ -162,9 +162,7 @@ $progress = $totalTasks > 0
 
     <div class="content-placeholder">
 
-        <div class="kanban-board"
-             id="project-kanban"
-             data-calendar-icon="<?= e($link->asset('assets/icons/calendar-days.svg')) ?>">
+        <div class="kanban-board" id="project-kanban">
 
             <?php
             foreach ($columns as $status => $label): ?>

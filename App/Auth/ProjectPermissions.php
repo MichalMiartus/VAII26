@@ -17,11 +17,6 @@ class ProjectPermissions
         return $member?->getRole();
     }
 
-    public static function canView(int $userId, int $projectId): bool
-    {
-        return self::getRole($userId, $projectId) !== null;
-    }
-
     public static function canEditTasksForRole(?string $role): bool
     {
         return in_array($role, ['owner', 'editor'], true);

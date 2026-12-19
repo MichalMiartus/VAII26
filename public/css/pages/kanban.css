@@ -198,6 +198,11 @@
     height: 15px;
 }
 
+.kanban-task-description[hidden],
+.kanban-task-due[hidden] {
+    display: none;
+}
+
 .kanban-empty {
     display: flex;
     flex-direction: column;
