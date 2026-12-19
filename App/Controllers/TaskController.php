@@ -10,6 +10,7 @@ use Framework\Http\Responses\Response;
 use Framework\Http\HttpException;
 use App\Auth\ProjectPermissions;
 use App\Security\Csrf;
+use App\Services\AttachmentService;
 
 class TaskController extends AuthenticatedController
 {
@@ -196,7 +197,12 @@ class TaskController extends AuthenticatedController
             throw new HttpException(404);
         }
 
+        $attachments = $task->getAttachments();
+
         $task->delete();
+
+        $service = new AttachmentService();
+        $service->deleteFiles($attachments);
 
         return $this->redirect(
             $this->url('project.show', ['id' => $projectId])

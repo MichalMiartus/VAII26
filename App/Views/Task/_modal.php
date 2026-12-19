@@ -2,6 +2,7 @@
 
 /** @var \Framework\Support\LinkGenerator $link */
 
+/** @var bool $canEditTasks */
 /** @var \App\Models\Project $project */
 /** @var string $csrfToken */
 
@@ -9,7 +10,8 @@
 
 <dialog id="task-preview"
         class="modal task-preview-modal"
-        aria-labelledby="task-edit-heading">
+        aria-labelledby="task-edit-heading"
+        data-can-edit="<?= $canEditTasks ? '1' : '0' ?>">
 
     <div class="modal-header">
         <h3 id="task-edit-heading">Upraviť úlohu</h3>
@@ -45,7 +47,8 @@
                    id="task-edit-title"
                    name="title"
                    maxlength="255"
-                   required>
+                   required
+                    <?= $canEditTasks ? '' : 'disabled' ?>>
         </div>
 
         <div class="task-preview-section">
@@ -54,7 +57,8 @@
 
             <textarea id="task-edit-description"
                       name="description"
-                      rows="3"></textarea>
+                      rows="3"
+                      <?= $canEditTasks ? '' : 'disabled' ?>></textarea>
         </div>
 
         <div class="task-preview-details task-edit-details">
@@ -63,7 +67,7 @@
                 <label for="task-edit-priority"
                        class="task-preview-label">Priorita</label>
 
-                <select id="task-edit-priority" name="priority">
+                <select id="task-edit-priority" name="priority" <?= $canEditTasks ? '' : 'disabled' ?>>
                     <option value="low">Nízka</option>
                     <option value="medium">Stredná</option>
                     <option value="high">Vysoká</option>
@@ -74,7 +78,7 @@
                 <label for="task-edit-status"
                        class="task-preview-label">Stav</label>
 
-                <select id="task-edit-status" name="status">
+                <select id="task-edit-status" name="status" <?= $canEditTasks ? '' : 'disabled' ?>>
                     <option value="todo">TO DO</option>
                     <option value="in_progress">IN PROGRESS</option>
                     <option value="done">DONE</option>
@@ -87,29 +91,42 @@
 
                 <input type="date"
                        id="task-edit-due-date"
-                       name="due_date">
+                       name="due_date" <?= $canEditTasks ? '' : 'disabled' ?>>
             </div>
 
         </div>
 
-        <div class="task-edit-actions">
-            <button type="button" id="task-edit-cancel">
-                Zrušiť
-            </button>
+    </form>
 
-            <button type="submit" id="task-edit-save">
+    <?php
+    require __DIR__ . '/../Attachment/_panel.php'; ?>
+
+    <div class="task-edit-actions">
+        <button type="button" id="task-edit-cancel">
+            <?= $canEditTasks ? 'Zrušiť' : 'Zavrieť' ?>
+        </button>
+
+        <?php
+        if ($canEditTasks): ?>
+
+            <button type="submit"
+                    id="task-edit-save"
+                    form="task-edit-form">
                 Uložiť zmeny
             </button>
 
             <button type="submit"
                     id="task-delete"
+                    form="task-edit-form"
                     formaction="<?= e($link->url('task.delete')) ?>"
                     formnovalidate
                     data-confirm-title="Odstrániť úlohu?"
                     data-confirm="Naozaj chceš odstrániť túto úlohu? Túto akciu nemožno vrátiť späť.">
                 Odstrániť úlohu
             </button>
-        </div>
 
-    </form>
+        <?php
+        endif; ?>
+    </div>
+
 </dialog>

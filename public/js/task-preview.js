@@ -1,4 +1,10 @@
+import {
+    openAttachments,
+    hideAttachments
+} from './task-attachments.js';
+
 const dialog = document.getElementById('task-preview');
+const canEditTasks = dialog.dataset.canEdit === '1';
 const closeDialogButton = document.getElementById('task-preview-close');
 const cancelDialogButton = document.getElementById('task-edit-cancel');
 const taskCards = document.querySelectorAll('.task-card');
@@ -26,6 +32,11 @@ const priorities = {
 
 function setTaskMode(isNew) {
     isCreatingTask = isNew;
+
+    if (!canEditTasks) {
+        taskHeading.textContent = 'Detail úlohy';
+        return;
+    }
 
     taskHeading.textContent = isNew
         ? 'Nová úloha'
@@ -178,7 +189,7 @@ function closeDialog() {
 }
 
 
-createTaskButton.addEventListener('click', () => {
+createTaskButton?.addEventListener('click', () => {
     if (saveDialogButton.disabled) {
         return;
     }
@@ -190,12 +201,13 @@ createTaskButton.addEventListener('click', () => {
     taskPreviewStatus.value = 'todo';
 
     setTaskMode(true);
+    hideAttachments();
     dialog.showModal();
 });
 
 taskCards.forEach(taskCard => {
     taskCard.addEventListener('click', () => {
-        if (saveDialogButton.disabled) {
+        if (saveDialogButton?.disabled) {
             return;
         }
 
@@ -210,6 +222,7 @@ taskCards.forEach(taskCard => {
         taskPreviewStatus.value = taskCard.dataset.status;
         taskPreviewDueDate.value = formatDateString(taskCard.dataset.dueDate);
 
+        openAttachments(taskPreviewId.value);
         dialog.showModal();
     });
 
@@ -221,11 +234,12 @@ taskCards.forEach(taskCard => {
     });
 });
 
+dialog.addEventListener('close', hideAttachments);
 closeDialogButton.addEventListener('click', closeDialog);
 cancelDialogButton.addEventListener('click', closeDialog);
 
 taskEditForm.addEventListener('submit', async (event) => {
-    if (saveDialogButton.disabled) {
+    if (!canEditTasks || saveDialogButton.disabled) {
         event.preventDefault();
         return;
     }

@@ -83,4 +83,9 @@ class Task extends Model
     {
         return $this->getOneRelated(Project::class, 'project_id');
     }
+
+    public function getAttachments(): array
+    {
+        return $this->getAllRelated(Attachment::class, 'task_id');
+    }
 }

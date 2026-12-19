@@ -249,6 +249,171 @@
     background: #991b1b;
 }
 
+.task-edit-actions {
+    margin-top: 20px;
+}
+
+.task-preview-modal {
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+}
+
+.task-attachments {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+}
+
+.task-attachments h4 {
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+#attachment-list {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+#attachment-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.attachment-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.attachment-info a {
+    color: var(--color-text);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+}
+
+.attachment-size,
+#attachment-message,
+#attachment-upload-form small {
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+#attachment-message:not(:empty) {
+    margin-top: 8px;
+}
+
+.attachment-delete {
+    padding: 6px 8px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-danger);
+    font-size: 13px;
+}
+
+.attachment-delete:hover {
+    background: var(--color-high-bg);
+}
+
+#attachment-upload-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+#attachment-upload-form label,
+#attachment-upload-form small {
+    grid-column: 1 / -1;
+}
+
+#attachment-upload-form label {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+#attachment-file {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    font-size: 13px;
+}
+
+#attachment-file::file-selector-button {
+    padding: 8px 12px;
+    margin-right: 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    cursor: pointer;
+}
+
+#attachment-upload-form button[type="submit"] {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 8px 16px;
+    border: none;
+    border-radius: var(--radius-md);
+    background: #171717;
+    color: white;
+}
+
+@media (min-width: 900px) {
+    .task-preview-modal[open]:has(#task-attachments:not([hidden])) {
+        display: grid;
+        width: 900px;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    .task-preview-modal:has(#task-attachments:not([hidden])) > .modal-header {
+        grid-column: 1 / -1;
+    }
+
+    .task-preview-modal:has(#task-attachments:not([hidden])) > #task-edit-form {
+        margin-top: 0;
+    }
+
+    .task-preview-modal:has(#task-attachments:not([hidden])) > .task-attachments {
+        margin-top: 0;
+        padding-top: 0;
+        padding-left: 20px;
+        border-top: none;
+        border-left: 1px solid var(--color-border);
+    }
+
+    .task-preview-modal:has(#task-attachments:not([hidden])) > .task-edit-actions {
+        grid-column: 1 / -1;
+        margin-top: 0;
+    }
+}
+
+@media (max-width: 420px) {
+    #attachment-upload-form {
+        grid-template-columns: 1fr;
+    }
+
+    #attachment-upload-form button[type="submit"] {
+        grid-column: 1;
+        grid-row: auto;
+    }
+}
+
 @media (max-width: 480px) {
     #task-delete {
         width: 100%;

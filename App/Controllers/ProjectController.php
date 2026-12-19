@@ -11,6 +11,7 @@ use App\Auth\ProjectPermissions;
 use App\Models\ProjectMember;
 use Framework\DB\Connection;
 use App\Security\Csrf;
+use App\Services\AttachmentService;
 
 class ProjectController extends AuthenticatedController
 {
@@ -202,7 +203,19 @@ class ProjectController extends AuthenticatedController
 
         $this->requireOwner($id);
 
+        $attachments = [];
+
+        foreach ($project->getTasks() as $task) {
+            $attachments = array_merge(
+                $attachments,
+                $task->getAttachments()
+            );
+        }
+
         $project->delete();
+
+        $service = new AttachmentService();
+        $service->deleteFiles($attachments);
 
         return $this->redirect($this->url('project.index'));
     }

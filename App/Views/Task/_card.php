@@ -8,18 +8,15 @@
 
 ?>
 
-<article class="task-card<?= $canEditTasks ? '' : ' task-card--readonly' ?>"
+<article class="task-card"
          data-task-id="<?= (int)$task->getId() ?>"
          data-priority="<?= e($task->getPriority()) ?>"
          data-due-date="<?= e($task->getDueDate()) ?>"
          data-status="<?= e($task->getStatus()) ?>"
-    <?php
-    if ($canEditTasks): ?>
-        role="button"
-        tabindex="0"
-        aria-label="Upraviť úlohu <?= e($task->getTitle() ?? '') ?>"
-    <?php
-    endif; ?>>
+         role="button"
+         tabindex="0"
+         aria-label="<?= $canEditTasks ? 'Upraviť' : 'Zobraziť' ?>
+             úlohu <?= e($task->getTitle() ?? '') ?>">
 
 
     <div class="kanban-task-heading">
