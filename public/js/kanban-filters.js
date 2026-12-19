@@ -30,7 +30,7 @@ function updateColumns() {
     });
 }
 
-function applyFilters() {
+export function applyFilters() {
     const selectedPriority = priorityFilter.value;
     const chosenTitle = titleFilter.value.trim();
     const selectedDueDate = dueDateFilter.value;

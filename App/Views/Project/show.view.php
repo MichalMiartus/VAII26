@@ -225,6 +225,4 @@ $progress = $totalTasks > 0
 <?php
 require __DIR__ . '/../Task/_modal.php'; ?>
 
-<script src="<?= $link->asset('js/kanban-filters.js') ?>" defer></script>
-
 <script src="<?= $link->asset('js/task-preview.js') ?>" type="module"></script>

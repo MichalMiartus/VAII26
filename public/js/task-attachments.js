@@ -7,6 +7,7 @@ const uploadForm = document.getElementById('attachment-upload-form');
 const attachmentTaskId = document.getElementById('attachment-task-id');
 const fileInput = document.getElementById('attachment-file');
 const uploadButton = uploadForm?.querySelector('button[type="submit"]');
+const attachmentTemplate = document.getElementById('attachment-item-template');
 
 let activeTaskId = null;
 let loadVersion = 0;
@@ -62,70 +63,6 @@ async function loadAttachments() {
     }
 }
 
-function createDeleteForm(attachment) {
-    const form = document.createElement('form');
-    form.method = 'post';
-    form.action = panel.dataset.deleteUrl;
-
-    const button = document.createElement('button');
-    button.type = 'submit';
-    button.className = 'attachment-delete';
-    button.textContent = 'Odstrániť';
-
-    button.dataset.confirmTitle = 'Odstrániť prílohu?';
-    button.dataset.confirm =
-        `Naozaj chceš odstrániť prílohu „${attachment.original_name}“?`;
-
-    form.append(button);
-
-    form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-
-        if (button.disabled) {
-            return;
-        }
-
-        const taskId = activeTaskId;
-
-        const formData = new FormData();
-        formData.append('id', attachment.id);
-        formData.append(
-            'csrf_token',
-            uploadForm.elements.namedItem('csrf_token').value
-        );
-
-        button.disabled = true;
-
-        try {
-            const result = await fetchJson(form.action, {
-                method: 'POST',
-                body: formData
-            });
-
-            if (activeTaskId === taskId) {
-                await loadAttachments();
-
-                if (!result.file_removed && activeTaskId === taskId) {
-                    message.textContent =
-                        'Záznam bol odstránený, ale nastala chyba pri mazaní súboru.';
-                }
-            }
-
-        } catch (error) {
-            console.error(error);
-
-            if (activeTaskId === taskId) {
-                message.textContent = 'Prílohu sa nepodarilo odstrániť.';
-            }
-
-        } finally {
-            button.disabled = false;
-        }
-    });
-
-    return form;
-}
-
 function renderAttachments(attachments) {
     list.replaceChildren();
 
@@ -134,27 +71,73 @@ function renderAttachments(attachments) {
         : '';
 
     attachments.forEach(attachment => {
-        const item = document.createElement('li');
-        const link = document.createElement('a');
+        const item = attachmentTemplate.content
+            .firstElementChild.cloneNode(true);
+
+        const link = item.querySelector('a');
 
         link.href = attachment.download_url;
         link.textContent = attachment.original_name;
 
-        const info = document.createElement('div');
-        info.className = 'attachment-info';
+        item.querySelector('.attachment-size').textContent =
+            `${Math.ceil(attachment.size_bytes / 1024)} KiB`;
 
-        const size = document.createElement('span');
-        size.className = 'attachment-size';
-        size.textContent = `${Math.ceil(attachment.size_bytes / 1024)} KiB`;
+        const form = item.querySelector('form');
 
-        info.append(link, size);
-        item.append(info);
-        if (uploadForm) {
-            item.append(createDeleteForm(attachment));
+        if (form) {
+            form.elements.namedItem('id').value = attachment.id;
+
+            const button = form.querySelector('button');
+
+            button.dataset.confirm =
+                `Naozaj chceš odstrániť prílohu „${attachment.original_name}“?`;
         }
+
         list.append(item);
     });
 }
+
+list.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const form = event.target;
+    const button = form.querySelector('button[type="submit"]');
+
+    if (!activeTaskId || button.disabled) {
+        return;
+    }
+
+    const taskId = activeTaskId;
+    const formData = new FormData(form);
+
+    button.disabled = true;
+
+    try {
+        const result = await fetchJson(form.action, {
+            method: 'POST',
+            body: formData
+        });
+
+        if (activeTaskId === taskId) {
+            await loadAttachments();
+
+            if (!result.file_removed && activeTaskId === taskId) {
+                message.textContent =
+                    'Záznam bol odstránený, ale nastala chyba pri mazaní súboru.';
+            }
+        }
+
+    } catch (error) {
+        console.error(error);
+
+        if (activeTaskId === taskId) {
+            message.textContent = 'Prílohu sa nepodarilo odstrániť.';
+        }
+
+    } finally {
+        button.disabled = false;
+    }
+});
 
 uploadForm?.addEventListener('submit', async (event) => {
     event.preventDefault();

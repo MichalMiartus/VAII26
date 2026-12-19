@@ -87,4 +87,12 @@ class Project extends Model
             'id ASC'
         );
     }
+
+    public function hasOtherMembers(int $userId): bool
+    {
+        return ProjectMember::getCount(
+                'project_id = ? AND user_id <> ?',
+                [$this->getId(), $userId]
+            ) > 0;
+    }
 }

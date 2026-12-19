@@ -46,7 +46,7 @@ class TaskController extends AuthenticatedController
         if (mb_strlen($description) > 10000) {
             throw new HttpException(400);
         }
-        
+
         $status = $request->post('status');
         $priority = $request->post('priority');
 
@@ -88,20 +88,8 @@ class TaskController extends AuthenticatedController
             throw new HttpException(403);
         }
 
-
-        $idInput = $request->post('id');
-
-        if ($idInput === null || $idInput === '') {
-            $id = 0;
-        } else {
-            $id = filter_var($idInput, FILTER_VALIDATE_INT);
-
-            if (!is_int($id) || $id < 0) {
-                throw new HttpException(400);
-            }
-        }
-
-
+        $id = $this->requireFormId($request->post('id'));
+        
         if ($request->isAjax() && $id <= 0) {
             throw new HttpException(400);
         }

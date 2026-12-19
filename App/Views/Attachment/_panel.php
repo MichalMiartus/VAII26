@@ -10,12 +10,44 @@
 <section id="task-attachments"
          class="task-attachments"
          data-list-url="<?= e($link->url('attachment.index')) ?>"
-         data-delete-url="<?= e($link->url('attachment.delete')) ?>"
          hidden>
 
     <h4>Prílohy</h4>
 
     <ul id="attachment-list"></ul>
+
+    <template id="attachment-item-template">
+        <li>
+            <div class="attachment-info">
+                <a></a>
+                <span class="attachment-size"></span>
+            </div>
+
+            <?php
+            if ($canEditTasks): ?>
+
+                <form method="post"
+                      action="<?= e($link->url('attachment.delete')) ?>">
+
+                    <input type="hidden" name="id">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="<?= e($csrfToken) ?>">
+
+                    <button type="submit"
+                            class="attachment-delete"
+                            data-confirm-title="Odstrániť prílohu?"
+                            data-confirm="">
+                        Odstrániť
+                    </button>
+
+                </form>
+
+            <?php
+            endif; ?>
+        </li>
+    </template>
 
     <p id="attachment-message" role="status"></p>
 

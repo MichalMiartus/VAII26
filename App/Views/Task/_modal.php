@@ -69,7 +69,7 @@
 
                 <select id="task-edit-priority" name="priority" <?= $canEditTasks ? '' : 'disabled' ?>>
                     <option value="low">Nízka</option>
-                    <option value="medium">Stredná</option>
+                    <option value="medium" selected>Stredná</option>
                     <option value="high">Vysoká</option>
                 </select>
             </div>
@@ -79,7 +79,7 @@
                        class="task-preview-label">Stav</label>
 
                 <select id="task-edit-status" name="status" <?= $canEditTasks ? '' : 'disabled' ?>>
-                    <option value="todo">TO DO</option>
+                    <option value="todo" selected>TO DO</option>
                     <option value="in_progress">IN PROGRESS</option>
                     <option value="done">DONE</option>
                 </select>

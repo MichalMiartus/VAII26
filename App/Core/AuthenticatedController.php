@@ -45,14 +45,28 @@ abstract class AuthenticatedController extends BaseController
         }
     }
 
-    protected function requirePositiveId(mixed $input): int
+    private function requireId(mixed $input, int $minimum): int
     {
         $id = filter_var($input, FILTER_VALIDATE_INT);
 
-        if (!is_int($id) || $id <= 0) {
+        if (!is_int($id) || $id < $minimum) {
             throw new HttpException(400);
         }
 
         return $id;
+    }
+
+    protected function requirePositiveId(mixed $input): int
+    {
+        return $this->requireId($input, 1);
+    }
+
+    protected function requireFormId(mixed $input): int
+    {
+        if ($input === null || $input === '') {
+            return 0;
+        }
+
+        return $this->requireId($input, 0);
     }
 }

@@ -56,7 +56,6 @@ class ProjectController extends AuthenticatedController
         $nameInput = $request->post('name');
         $descriptionInput = $request->post('description');
         $typeInput = $request->post('type');
-        $idInput = $request->post('id');
 
         if (!is_string($nameInput)
             || !is_string($typeInput)
@@ -81,31 +80,16 @@ class ProjectController extends AuthenticatedController
             throw new HttpException(400);
         }
 
-        if ($idInput === null || $idInput === '') {
-            $id = 0;
-        } else {
-            $id = filter_var($idInput, FILTER_VALIDATE_INT);
-
-            if (!is_int($id) || $id < 0) {
-                throw new HttpException(400);
-            }
-        }
-
+        $id = $this->requireFormId($request->post('id'));
         $isNew = $id === 0;
 
 
         if (!$isNew) {
             $project = $this->requireOwnedProject($id);
 
-            if ($project->getType() === 'team' && $type === 'personal') {
-                $otherMembers = ProjectMember::getCount(
-                    'project_id = ? AND user_id <> ?',
-                    [$id, $this->user->getId()]
-                );
-
-                if ($otherMembers > 0) {
-                    throw new HttpException(400);
-                }
+            if ($project->getType() === 'team' && $type === 'personal' &&
+                $project->hasOtherMembers($this->user->getId())) {
+                throw new HttpException(400);
             }
         } else {
             $project = new Project();
@@ -151,11 +135,7 @@ class ProjectController extends AuthenticatedController
 
         $project = $this->requireOwnedProject($id);
 
-        $hasOtherMembers = $project->getType() === 'team'
-            && ProjectMember::getCount(
-                'project_id = ? AND user_id <> ?',
-                [$id, $this->user->getId()]
-            ) > 0;
+        $hasOtherMembers = $project->getType() === 'team' && $project->hasOtherMembers($this->user->getId());
 
         return $this->html([
             'project' => $project,

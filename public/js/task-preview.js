@@ -3,6 +3,8 @@ import {
     hideAttachments
 } from './task-attachments.js';
 
+import {applyFilters} from './kanban-filters.js';
+
 import {fetchJson} from './http.js';
 
 const dialog = document.getElementById('task-preview');
@@ -139,10 +141,7 @@ createTaskButton?.addEventListener('click', () => {
     }
 
     taskEditForm.reset();
-
     taskPreviewId.value = '';
-    taskPreviewPriority.value = 'medium';
-    taskPreviewStatus.value = 'todo';
 
     setTaskMode(true);
     hideAttachments();
