@@ -2,8 +2,7 @@
 /** @var \Framework\Support\View $view */
 
 /** @var \Framework\Support\LinkGenerator $link */
-/** @var \Framework\Auth\AppUser $user */
-/** @var \App\Models\Project[] $projects */
+/** @var array $projectItems */
 /** @var string $csrfToken */
 
 $view->setLayout('vybavto');
@@ -24,7 +23,7 @@ $view->setLayout('vybavto');
     </div>
 
     <?php
-    if (empty($projects)): ?>
+    if (empty($projectItems)): ?>
 
         <div class="projects-empty">
             <h2>Zatiaľ nemáš žiadne projekty</h2>
@@ -36,113 +35,16 @@ $view->setLayout('vybavto');
 
         <div class="projects-grid">
 
-            <?php
-            foreach ($projects as $project): ?>
+            <?php foreach ($projectItems as $item): ?>
                 <?php
-                $projectTasks = $project->getTasks();
-
-                $canManageProject = \App\Auth\ProjectPermissions::canManageProject(
-                        $user->getId(),
-                        $project->getId()
-                );
+                $project = $item['project'];
+                $projectTasks = $item['tasks'];
+                $canManageProject = $item['canManageProject'];
                 ?>
 
-                <article class="project-card"
-                         id="project-<?= $project->getId() ?>">
+                <?php require __DIR__ . '/_card.php'; ?>
 
-                    <div class="project-card-header">
-                        <h2 class="projects-card-title">
-                            <?= e($project->getName() ?? '') ?>
-                        </h2>
-
-                        <span class="projects-type">
-                            <?= $project->getType() === 'team'
-                                    ? 'Tímový'
-                                    : 'Osobný' ?>
-                        </span>
-                    </div>
-
-                    <?php
-                    if ($project->getDescription()): ?>
-                        <p class="projects-description">
-                            <?= e($project->getDescription()) ?>
-                        </p>
-                    <?php
-                    endif; ?>
-
-                    <div class="projects-tasks">
-                        <h3>
-                            Úlohy
-                            <span class="projects-count">
-                                <?= count($projectTasks) ?>
-                            </span>
-                        </h3>
-
-                        <?php
-                        if (empty($projectTasks)): ?>
-                            <p class="projects-no-tasks">
-                                Projekt zatiaľ nemá žiadne úlohy.
-                            </p>
-                        <?php
-                        else: ?>
-                            <ul class="projects-task-list">
-                                <?php
-                                foreach ($projectTasks as $task): ?>
-                                    <li>
-                                        <span class="projects-task-dot"></span>
-                                        <?= e($task->getTitle() ?? '') ?>
-                                    </li>
-                                <?php
-                                endforeach; ?>
-                            </ul>
-                        <?php
-                        endif; ?>
-                    </div>
-
-                    <?php
-                    if ($canManageProject): ?>
-
-                        <div class="projects-actions">
-                            <a class="projects-edit-button"
-                               href="<?= $link->url('project.edit', [
-                                       'id' => $project->getId()
-                               ]) ?>">
-                                Upraviť
-                            </a>
-
-                            <form method="post"
-                                  action="<?= $link->url('project.delete') ?>"
-                            >
-                                <input type="hidden"
-                                       name="csrf_token"
-                                       value="<?= e($csrfToken) ?>">
-
-                                <input type="hidden"
-                                       name="id"
-                                       value="<?= $project->getId() ?>">
-
-                                <button class="projects-delete-button"
-                                        type="submit"
-                                        data-confirm-title="Odstrániť projekt?"
-                                        data-confirm="<?= e(
-                                                'Naozaj chceš odstrániť projekt „' .
-                                                $project->getName() .
-                                                '“ a všetky jeho úlohy (' .
-                                                count($projectTasks) .
-                                                ')? Túto akciu nemožno vrátiť späť.'
-                                        ) ?>">
-                                    Odstrániť
-                                </button>
-                            </form>
-                        </div>
-
-                    <?php
-                    endif; ?>
-
-                </article>
-
-            <?php
-            endforeach; ?>
+            <?php endforeach; ?>
 
         </div>
 

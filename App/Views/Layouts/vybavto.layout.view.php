@@ -6,9 +6,7 @@
 
 $currentController = strtolower($_GET['c'] ?? 'home');
 $currentAction = strtolower($_GET['a'] ?? 'index');
-$sidebarProjects = \App\Models\Project::getForUser(
-        $user->isLoggedIn() ? $user->getId() : 0
-);
+$sidebarProjects = \App\Support\LayoutContext::getSidebarProjects();
 $pageStyles = match (true) {
     $currentController === 'home'
     && $currentAction === 'index'
@@ -60,79 +58,10 @@ $pageStyles = match (true) {
 </head>
 <body>
 <div class="app-container">
-    <aside id="mobile-sidebar">
-        <h1>VybavTo</h1>
-        <nav>
-            <ul>
-                <li>
-                    <a href="<?= $link->url('home.index') ?>"
-                       class="<?= $currentAction === 'index' && $currentController === 'home' ? 'active' : '' ?>"
-                            <?= $currentAction === 'index' && $currentController === 'home' ? 'aria-current="page"' : '' ?>>
-                        Dashboard
-                    </a>
-                </li>
-                <li>
-                    <a href="<?= $link->url('project.index') ?>"
-                       class="<?= $currentController === 'project'
-                       && $currentAction === 'index' ? 'active' : '' ?>"
-                            <?= $currentController === 'project'
-                            && $currentAction === 'index'
-                                    ? 'aria-current="page"' : '' ?>>
-                        Projekty
-                    </a>
-                </li>
-            </ul>
-        </nav>
-        <section>
-            <a href="<?= $link->url('project.add') ?>">
-                + Nový projekt
-            </a>
-            <h2>Moje projekty</h2>
-            <ul>
 
-                <?php
-                foreach ($sidebarProjects as $sidebarProject): ?>
-                    <?php
-                    $isActiveProject =
-                            $currentController === 'project'
-                            && $currentAction === 'show'
-                            && (int)($_GET['id'] ?? 0) === $sidebarProject->getId();
-                    ?>
+    <?php require __DIR__ . '/../_Shared/_sidebar.php'; ?>
 
-                    <li>
-                        <a href="<?= $link->url('project.show', [
-                                'id' => $sidebarProject->getId()
-                        ]) ?>"
-                           class="<?= $isActiveProject ? 'active' : '' ?>"
-                                <?= $isActiveProject ? 'aria-current="page"' : '' ?>>
-
-                            <?= e($sidebarProject->getName() ?? '') ?>
-                        </a>
-                    </li>
-                <?php
-                endforeach; ?>
-
-            </ul>
-        </section>
-    </aside>
-
-    <header>
-        <button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-label="Otvoriť navigáciu"
-                aria-controls="mobile-sidebar">
-            ☰
-        </button>
-        <button type="button" class="user-menu-toggle">
-            <span class="avatar"></span>
-            <span class="user-name">
-                    <?= e($user->getName() ?? '') ?>
-                </span>
-            <span class="user-menu-arrow">▼</span>
-        </button>
-        <a href="<?= e($link->url('auth.logout')) ?>"
-           class="user-logout-link">
-            Odhlásiť sa
-        </a>
-    </header>
+    <?php require __DIR__ . '/../_Shared/_header.php'; ?>
 
     <main>
         <div class="dashboard-content">
@@ -141,26 +70,7 @@ $pageStyles = match (true) {
     </main>
 </div>
 
-<dialog id="confirm-dialog"
-        class="modal confirm-modal"
-        aria-labelledby="confirm-title"
-        aria-describedby="confirm-message">
-
-    <h3 id="confirm-title"></h3>
-
-    <p id="confirm-message"></p>
-
-    <form method="dialog" class="confirm-actions">
-        <button type="submit" value="cancel" autofocus>
-            Zrušiť
-        </button>
-
-        <button type="submit" value="confirm">
-            Odstrániť
-        </button>
-    </form>
-
-</dialog>
+<?php require __DIR__ . '/../_Shared/_confirm-dialog.php'; ?>
 
 </body>
 </html>

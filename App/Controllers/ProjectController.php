@@ -2,8 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Core\AuthenticatedController;
 use App\Models\Project;
-use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 use Framework\Http\HttpException;
@@ -12,20 +12,28 @@ use App\Models\ProjectMember;
 use Framework\DB\Connection;
 use App\Security\Csrf;
 
-class ProjectController extends BaseController
+class ProjectController extends AuthenticatedController
 {
-    public function authorize(Request $request, string $action): bool
-    {
-        return $this->user->isLoggedIn();
-    }
-
-
     public function index(Request $request): Response
     {
-        $projects = Project::getForUser($this->user->getId());
+        $userId = $this->user->getId();
+        $projects = $this->getAccessibleProjects();
+
+        $projectItems = [];
+
+        foreach ($projects as $project) {
+            $projectItems[] = [
+                'project' => $project,
+                'tasks' => $project->getTasks(),
+                'canManageProject' => ProjectPermissions::canManageProject(
+                    $userId,
+                    $project->getId()
+                )
+            ];
+        }
 
         return $this->html([
-            'projects' => $projects,
+            'projectItems' => $projectItems,
             'csrfToken' => Csrf::token($this->app->getSession())
         ]);
     }
@@ -199,7 +207,6 @@ class ProjectController extends BaseController
         return $this->redirect($this->url('project.index'));
     }
 
-
     public function show(Request $request): Response
     {
         $id = (int)$request->get('id');
@@ -211,17 +218,21 @@ class ProjectController extends BaseController
             throw new HttpException(404);
         }
 
-        if (!ProjectPermissions::canView($userId, $id)) {
+        $role = ProjectPermissions::getRole($userId, $id);
+
+        if ($role === null) {
             throw new HttpException(404);
         }
 
         return $this->html([
             'project' => $project,
             'tasks' => $project->getTasks(),
+            'role' => $role,
+            'canEditTasks' => ProjectPermissions::canEditTasksForRole($role),
+            'canManageProject' => ProjectPermissions::canManageProjectForRole($role),
             'csrfToken' => Csrf::token($this->app->getSession())
         ]);
     }
-
 
     private function requireOwner(int $projectId): void
     {

@@ -2,27 +2,24 @@
 
 namespace App\Controllers;
 
-use Framework\Core\BaseController;
+use App\Core\AuthenticatedController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 use App\Models\Project;
 
 
-class HomeController extends BaseController
+class HomeController extends AuthenticatedController
 {
-    public function authorize(Request $request, string $action): bool
-    {
-        return $this->user->isLoggedIn();
-    }
-
     public function index(Request $request): Response
     {
-        $projects = Project::getForUser($this->user->getId());
+        $projects = $this->getAccessibleProjects();
 
         $activeTasks = 0;
         $inProgressTasks = 0;
         $completedTasks = 0;
         $completedProjects = 0;
+
+        $projectItems = [];
 
         foreach ($projects as $project) {
             $tasks = $project->getTasks();
@@ -49,6 +46,15 @@ class HomeController extends BaseController
             if ($totalTasks > 0 && $doneInProject === $totalTasks) {
                 $completedProjects++;
             }
+
+            $projectItems[] = [
+                'project' => $project,
+                'total' => $totalTasks,
+                'completed' => $doneInProject,
+                'progress' => $totalTasks > 0
+                    ? round($doneInProject / $totalTasks * 100)
+                    : 0
+            ];
         }
 
         return $this->html([
@@ -56,7 +62,7 @@ class HomeController extends BaseController
             'inProgressTasks' => $inProgressTasks,
             'completedTasks' => $completedTasks,
             'completedProjects' => $completedProjects,
-            'projects' => $projects
+            'projectItems' => $projectItems
         ]);
     }
 

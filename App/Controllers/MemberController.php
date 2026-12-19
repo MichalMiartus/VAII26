@@ -3,22 +3,17 @@
 namespace App\Controllers;
 
 use App\Auth\ProjectPermissions;
+use App\Core\AuthenticatedController;
 use App\Models\Project;
 use App\Models\ProjectMember;
 use App\Models\User;
-use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 use App\Security\Csrf;
 
-class MemberController extends BaseController
+class MemberController extends AuthenticatedController
 {
-    public function authorize(Request $request, string $action): bool
-    {
-        return $this->user->isLoggedIn();
-    }
-
     public function index(Request $request): Response
     {
         if (!$request->isGet()) {

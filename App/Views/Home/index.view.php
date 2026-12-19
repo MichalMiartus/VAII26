@@ -4,121 +4,61 @@
 /** @var int $activeTasks */
 /** @var int $inProgressTasks */
 /** @var int $completedTasks */
-/** @var \App\Models\Project[] $projects */
+/** @var array $projectItems */
 /** @var int $completedProjects */
 
 $view->setLayout('vybavto');
+
+$statCards = [
+        [
+                'title' => 'Moje aktívne úlohy',
+                'value' => $activeTasks,
+                'icon' => 'assets/icons/list-todo.svg'
+        ],
+        [
+                'title' => 'Moje rozpracované úlohy',
+                'value' => $inProgressTasks,
+                'icon' => 'assets/icons/clock-3.svg'
+        ],
+        [
+                'title' => 'Moje dokončené úlohy',
+                'value' => $completedTasks,
+                'icon' => 'assets/icons/check-check.svg'
+        ],
+        [
+                'title' => 'Dokončené projekty',
+                'value' => $completedProjects,
+                'icon' => 'assets/icons/folder-check.svg'
+        ]
+];
 ?>
 <h2>Dashboard</h2>
 
 <section class="dashboard-stats" aria-label="Moje štatistiky">
-    <article class="stat-card">
-        <h3>Moje aktívne úlohy</h3>
-        <div class="stat-card-bottom">
-            <p class="stat-value"><?= $activeTasks ?></p>
-            <img src="<?= $link->asset('assets/icons/list-todo.svg') ?>" alt="" class="stat-icon">
-        </div>
-    </article>
-
-    <article class="stat-card">
-        <h3>Moje rozpracované úlohy</h3>
-        <div class="stat-card-bottom">
-            <p class="stat-value"><?= $inProgressTasks ?></p>
-            <img src="<?= $link->asset('assets/icons/clock-3.svg') ?>" alt="" class="stat-icon">
-        </div>
-    </article>
-
-    <article class="stat-card">
-        <h3>Moje dokončené úlohy</h3>
-        <div class="stat-card-bottom">
-            <p class="stat-value"><?= $completedTasks ?></p>
-            <img src="<?= $link->asset('assets/icons/check-check.svg') ?>" alt="" class="stat-icon">
-        </div>
-    </article>
-
-    <article class="stat-card">
-        <h3>Dokončené projekty</h3>
-        <div class="stat-card-bottom">
-            <p class="stat-value"><?= $completedProjects ?></p>
-            <img src="<?= $link->asset('assets/icons/folder-check.svg') ?>" alt="" class="stat-icon">
-        </div>
-    </article>
+    <?php foreach ($statCards as $stat): ?>
+        <?php require __DIR__ . '/_stat-card.php'; ?>
+    <?php endforeach; ?>
 </section>
 
 
 <section class="dashboard-projects">
     <h3>Moje projekty</h3>
 
-    <?php if (empty($projects)): ?>
+    <?php if (empty($projectItems)): ?>
         <p>Zatiaľ nemáš žiadne projekty.</p>
     <?php else: ?>
 
         <div class="projects-grid">
 
-            <?php foreach ($projects as $project): ?>
+            <?php foreach ($projectItems as $item): ?>
                 <?php
-                $tasks = $project->getTasks();
-                $total = count($tasks);
-
-                $completed = count(array_filter(
-                        $tasks,
-                        fn($task) => $task->getStatus() === 'done'
-                ));
-
-                $progress = $total > 0
-                        ? round($completed / $total * 100)
-                        : 0;
+                $project = $item['project'];
+                $total = $item['total'];
+                $completed = $item['completed'];
+                $progress = $item['progress'];
                 ?>
 
-                <article class="project-card">
-
-                    <div class="project-card-header">
-                        <div class="project-card-info">
-                            <h4>
-                                <?= e($project->getName() ?? '') ?>
-                            </h4>
-
-                            <p>
-                                <?= $project->getType() === 'team'
-                                        ? 'Tímový projekt'
-                                        : 'Osobný projekt' ?>
-                            </p>
-                        </div>
-
-                        <span class="project-status">
-                            <?= $total === 0
-                                    ? 'Bez úloh'
-                                    : ($completed === $total
-                                            ? 'Dokončený'
-                                            : 'Aktívny') ?>
-                        </span>
-                    </div>
-
-                    <div class="project-progress">
-                        <div class="project-progress-header">
-                            <span>
-                                <?= $completed ?> z <?= $total ?>
-                                úloh dokončených
-                            </span>
-
-                            <span><?= $progress ?> %</span>
-                        </div>
-
-                        <progress
-                                value="<?= $completed ?>"
-                                max="<?= max(1, $total) ?>"
-                                aria-label="Dokončenie projektu <?= e($project->getName() ?? '') ?>">
-                            <?= $progress ?> %
-                        </progress>
-                    </div>
-
-                    <a href="<?= $link->url('project.show', [
-                            'id' => $project->getId()
-                    ]) ?>" class="project-card-link">
-                        Otvoriť projekt
-                    </a>
-
-                </article>
+                <?php require __DIR__ . '/_summary-card.php'; ?>
 
             <?php endforeach; ?>
 

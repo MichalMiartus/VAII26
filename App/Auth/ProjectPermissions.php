@@ -29,17 +29,27 @@ class ProjectPermissions
         return self::getRole($userId, $projectId) !== null;
     }
 
+    public static function canEditTasksForRole(?string $role): bool
+    {
+        return in_array($role, ['owner', 'editor'], true);
+    }
+
+    public static function canManageProjectForRole(?string $role): bool
+    {
+        return $role === 'owner';
+    }
+
     public static function canEditTasks(int $userId, int $projectId): bool
     {
-        return in_array(
-            self::getRole($userId, $projectId),
-            ['owner', 'editor'],
-            true
+        return self::canEditTasksForRole(
+            self::getRole($userId, $projectId)
         );
     }
 
     public static function canManageProject(int $userId, int $projectId): bool
     {
-        return self::getRole($userId, $projectId) === 'owner';
+        return self::canManageProjectForRole(
+            self::getRole($userId, $projectId)
+        );
     }
 }

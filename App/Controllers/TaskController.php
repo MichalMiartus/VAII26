@@ -2,22 +2,17 @@
 
 namespace App\Controllers;
 
+use App\Core\AuthenticatedController;
 use App\Models\Task;
 use App\Models\Project;
-use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 use Framework\Http\HttpException;
 use App\Auth\ProjectPermissions;
 use App\Security\Csrf;
 
-class TaskController extends BaseController
+class TaskController extends AuthenticatedController
 {
-    public function authorize(Request $request, string $action): bool
-    {
-        return $this->user->isLoggedIn();
-    }
-
     public function index(Request $request): Response
     {
         throw new HttpException(404);

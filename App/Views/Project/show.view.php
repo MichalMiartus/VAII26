@@ -1,6 +1,8 @@
 <?php
 /** @var \Framework\Support\View $view */
-
+/** @var string $role */
+/** @var bool $canEditTasks */
+/** @var bool $canManageProject */
 /** @var \Framework\Auth\AppUser $user */
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \App\Models\Project $project */
@@ -8,18 +10,6 @@
 /** @var string $csrfToken */
 
 $view->setLayout('vybavto');
-
-
-$userId = $user->getId();
-$projectId = $project->getId();
-
-$role = \App\Auth\ProjectPermissions::getRole(
-        $userId,
-        $projectId
-);
-
-$canEditTasks = in_array($role, ['owner', 'editor'], true);
-$canManageProject = $role === 'owner';
 
 $roleLabels = [
         'owner' => 'Vlastník',
@@ -198,12 +188,9 @@ $progress = $totalTasks > 0
 
                         <div class="task-list">
 
-                            <?php
-                            foreach ($columnTasks as $task): ?>
-                                <?php
-                                require __DIR__ . '/../Task/_card.php' ?>
-                            <?php
-                            endforeach; ?>
+                            <?php foreach ($columnTasks as $task): ?>
+                                <?php require __DIR__ . '/../Task/_card.php'; ?>
+                            <?php endforeach; ?>
 
                             <div class="kanban-empty"
                                     <?= empty($columnTasks) ? '' : 'hidden' ?>>
@@ -223,8 +210,7 @@ $progress = $totalTasks > 0
 
                     </section>
 
-                <?php
-                endforeach; ?>
+                <?php endforeach; ?>
 
             </div>
 
@@ -232,17 +218,12 @@ $progress = $totalTasks > 0
 
     </div>
 
-<?php
-if ($canEditTasks): ?>
-    <?php
-    require __DIR__ . '/../Task/_modal.php' ?>
-<?php
-endif; ?>
+<?php if ($canEditTasks): ?>
+    <?php require __DIR__ . '/../Task/_modal.php'; ?>
+<?php endif; ?>
 
     <script src="<?= $link->asset('js/kanban-filters.js') ?>" defer></script>
 
-<?php
-if ($canEditTasks): ?>
+<?php if ($canEditTasks): ?>
     <script src="<?= $link->asset('js/task-preview.js') ?>" defer></script>
-<?php
-endif; ?>
+<?php endif; ?>
