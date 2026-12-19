@@ -12,10 +12,6 @@ $pageStyles = match (true) {
     && $currentAction === 'index'
     => ['pages/dashboard.css'],
 
-    $currentController === 'home'
-    && $currentAction === 'project'
-    => ['pages/kanban.css'],
-
     $currentController === 'project'
     && $currentAction === 'index'
     => ['pages/projects.css'],
@@ -59,9 +55,11 @@ $pageStyles = match (true) {
 <body>
 <div class="app-container">
 
-    <?php require __DIR__ . '/../_Shared/_sidebar.php'; ?>
+    <?php
+    require __DIR__ . '/../_Shared/_sidebar.php'; ?>
 
-    <?php require __DIR__ . '/../_Shared/_header.php'; ?>
+    <?php
+    require __DIR__ . '/../_Shared/_header.php'; ?>
 
     <main>
         <div class="dashboard-content">
@@ -70,7 +68,8 @@ $pageStyles = match (true) {
     </main>
 </div>
 
-<?php require __DIR__ . '/../_Shared/_confirm-dialog.php'; ?>
+<?php
+require __DIR__ . '/../_Shared/_confirm-dialog.php'; ?>
 
 </body>
 </html>

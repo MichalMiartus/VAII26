@@ -56,4 +56,18 @@ class User extends Model
     {
         $this->created_at = $createdAt;
     }
+
+    public static function findByEmail(string $email): ?User
+    {
+        $email = mb_strtolower(trim($email));
+
+        $users = self::getAll(
+            'email = ?',
+            [$email],
+            null,
+            1
+        );
+
+        return $users[0] ?? null;
+    }
 }

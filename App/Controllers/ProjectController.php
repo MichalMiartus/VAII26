@@ -51,14 +51,7 @@ class ProjectController extends AuthenticatedController
 
     public function save(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
-
-        if (!Csrf::isValid($request, $this->app->getSession())) {
-            throw new HttpException(403);
-        }
-
+        $this->requireValidPost($request);
 
         $nameInput = $request->post('name');
         $descriptionInput = $request->post('description');
@@ -160,7 +153,7 @@ class ProjectController extends AuthenticatedController
 
     public function edit(Request $request): Response
     {
-        $id = (int)$request->get('id');
+        $id = $this->requirePositiveId($request->get('id'));
 
         $project = Project::getOne($id);
 
@@ -186,15 +179,9 @@ class ProjectController extends AuthenticatedController
 
     public function delete(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
+        $this->requireValidPost($request);
 
-        if (!Csrf::isValid($request, $this->app->getSession())) {
-            throw new HttpException(403);
-        }
-
-        $id = (int)$request->post('id');
+        $id = $this->requirePositiveId($request->post('id'));
         $project = Project::getOne($id);
 
         if ($project === null) {
@@ -222,7 +209,7 @@ class ProjectController extends AuthenticatedController
 
     public function show(Request $request): Response
     {
-        $id = (int)$request->get('id');
+        $id = $this->requirePositiveId($request->get('id'));
         $userId = $this->user->getId();
 
         $project = Project::getOne($id);

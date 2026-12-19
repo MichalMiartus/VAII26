@@ -5,7 +5,6 @@ namespace App\Controllers;
 use App\Core\AuthenticatedController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
-use App\Models\Project;
 
 
 class HomeController extends AuthenticatedController

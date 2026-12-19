@@ -44,17 +44,8 @@
     transition: background-color var(--transition-fast);
 }
 
-.project-header button:hover:not(.primary-action) {
+.project-header button:hover {
     background: var(--color-active);
-}
-
-.project-header .primary-action {
-    background: var(--color-text);
-    color: var(--color-surface);
-}
-
-.project-header .primary-action:hover {
-    background: #444444;
 }
 
 .project-filters {
@@ -154,10 +145,6 @@
     box-shadow: var(--shadow-card-hover);
 }
 
-.task-card--readonly {
-    cursor: default;
-}
-
 .task-card h4 {
     font-size: 14px;
     font-weight: 600;
@@ -175,30 +162,6 @@
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
-}
-
-.kanban-edit-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    flex: 0 0 28px;
-    border-radius: var(--radius-sm);
-    background: #f3f4f6;
-    color: var(--color-text-soft);
-    text-decoration: none;
-    transition: background-color var(--transition-fast);
-}
-
-.kanban-edit-link:hover {
-    background: #e5e7eb;
-}
-
-.kanban-edit-link img {
-    display: block;
-    width: 15px;
-    height: 15px;
 }
 
 .kanban-task-description {
@@ -260,22 +223,6 @@
     height: 24px;
     opacity: 0.5;
 }
-
-/* Support older cards still using their original metadata layout. */
-.task-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.task-card .task-meta {
-    color: var(--color-muted);
-    font-size: 13px;
-    line-height: 1.5;
-}
-
 
 /* Project progress summary */
 

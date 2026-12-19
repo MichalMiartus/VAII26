@@ -20,36 +20,16 @@ class MemberController extends AuthenticatedController
             throw new HttpException(405);
         }
 
-        $projectId = filter_var(
-            $request->get('id'),
-            FILTER_VALIDATE_INT
+        $project = $this->requireManagedTeamProject(
+            $request->get('id')
         );
 
-        if (!is_int($projectId) || $projectId <= 0) {
-            throw new HttpException(404);
-        }
-
-        $project = Project::getOne($projectId);
-
-        if ($project === null
-            || $project->getType() !== 'team'
-            || !ProjectPermissions::canManageProject(
-                $this->user->getId(),
-                $projectId
-            )) {
-            throw new HttpException(404);
-        }
-
-        $projectMembers = ProjectMember::getAll(
-            'project_id = ?',
-            [$projectId],
-            'id ASC'
-        );
+        $projectMembers = $project->getMembers();
 
         $members = [];
 
         foreach ($projectMembers as $member) {
-            $memberUser = User::getOne($member->getUserId());
+            $memberUser = $member->getUser();
 
             if ($memberUser === null) {
                 continue;
@@ -80,34 +60,13 @@ class MemberController extends AuthenticatedController
 
     public function add(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
+        $this->requireValidPost($request);
 
-        if (!Csrf::isValid($request, $this->app->getSession())) {
-            throw new HttpException(403);
-        }
-
-        $projectId = filter_var(
-            $request->post('project_id'),
-            FILTER_VALIDATE_INT
+        $project = $this->requireManagedTeamProject(
+            $request->post('project_id')
         );
 
-        if (!is_int($projectId) || $projectId <= 0) {
-            throw new HttpException(404);
-        }
-
-        $project = Project::getOne($projectId);
-
-        if ($project === null
-            || $project->getType() !== 'team'
-            || !ProjectPermissions::canManageProject(
-                $this->user->getId(),
-                $projectId
-            )) {
-            throw new HttpException(404);
-        }
-
+        $projectId = $project->getId();
 
         $emailInput = $request->post('email');
         $roleInput = $request->post('role');
@@ -125,8 +84,7 @@ class MemberController extends AuthenticatedController
             throw new HttpException(400);
         }
 
-        $users = User::getAll('email = ?', [$email], null, 1);
-        $memberUser = $users[0] ?? null;
+        $memberUser = User::findByEmail($email);
 
         if ($memberUser === null) {
             $message = 'Používateľ s týmto e-mailom neexistuje.';
@@ -155,59 +113,24 @@ class MemberController extends AuthenticatedController
 
     public function changeRole(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
+        $this->requireValidPost($request);
 
-        if (!Csrf::isValid($request, $this->app->getSession())) {
-            throw new HttpException(403);
-        }
-
-        $projectId = filter_var(
-            $request->post('project_id'),
-            FILTER_VALIDATE_INT
+        $project = $this->requireManagedTeamProject(
+            $request->post('project_id')
         );
 
-        $memberUserId = filter_var(
-            $request->post('user_id'),
-            FILTER_VALIDATE_INT
-        );
-
+        $projectId = $project->getId();
         $newRole = $request->post('role');
-
-        if (!is_int($projectId) || $projectId <= 0
-            || !is_int($memberUserId) || $memberUserId <= 0) {
-            throw new HttpException(400);
-        }
-
-        $project = Project::getOne($projectId);
-
-        if ($project === null
-            || $project->getType() !== 'team'
-            || !ProjectPermissions::canManageProject(
-                $this->user->getId(),
-                $projectId
-            )) {
-            throw new HttpException(404);
-        }
 
         if (!is_string($newRole)
             || !in_array($newRole, ['editor', 'viewer'], true)) {
             throw new HttpException(400);
         }
 
-        $members = ProjectMember::getAll(
-            'project_id = ? AND user_id = ?',
-            [$projectId, $memberUserId],
-            null,
-            1
+        $member = $this->requireEditableMember(
+            $projectId,
+            $request->post('user_id')
         );
-
-        $member = $members[0] ?? null;
-
-        if ($member === null || $member->getRole() === 'owner') {
-            throw new HttpException(404);
-        }
 
         $member->setRole($newRole);
         $member->save();
@@ -225,52 +148,18 @@ class MemberController extends AuthenticatedController
 
     public function remove(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
+        $this->requireValidPost($request);
 
-        if (!Csrf::isValid($request, $this->app->getSession())) {
-            throw new HttpException(403);
-        }
-
-        $projectId = filter_var(
-            $request->post('project_id'),
-            FILTER_VALIDATE_INT
+        $project = $this->requireManagedTeamProject(
+            $request->post('project_id')
         );
 
-        $memberUserId = filter_var(
-            $request->post('user_id'),
-            FILTER_VALIDATE_INT
+        $projectId = $project->getId();
+
+        $member = $this->requireEditableMember(
+            $projectId,
+            $request->post('user_id')
         );
-
-        if (!is_int($projectId) || $projectId <= 0
-            || !is_int($memberUserId) || $memberUserId <= 0) {
-            throw new HttpException(400);
-        }
-
-        $project = Project::getOne($projectId);
-
-        if ($project === null
-            || $project->getType() !== 'team'
-            || !ProjectPermissions::canManageProject(
-                $this->user->getId(),
-                $projectId
-            )) {
-            throw new HttpException(404);
-        }
-
-        $members = ProjectMember::getAll(
-            'project_id = ? AND user_id = ?',
-            [$projectId, $memberUserId],
-            null,
-            1
-        );
-
-        $member = $members[0] ?? null;
-
-        if ($member === null || $member->getRole() === 'owner') {
-            throw new HttpException(404);
-        }
 
         $member->delete();
 
@@ -284,5 +173,34 @@ class MemberController extends AuthenticatedController
         );
     }
 
+    private function requireManagedTeamProject(mixed $idInput): Project
+    {
+        $projectId = $this->requirePositiveId($idInput);
+        $project = Project::getOne($projectId);
+
+        if ($project === null
+            || $project->getType() !== 'team'
+            || !ProjectPermissions::canManageProject(
+                $this->user->getId(),
+                $projectId
+            )) {
+            throw new HttpException(404);
+        }
+
+        return $project;
+    }
+
+    private function requireEditableMember(int $projectId, mixed $userIdInput): ProjectMember
+    {
+        $userId = $this->requirePositiveId($userIdInput);
+
+        $member = ProjectMember::findByProjectAndUser($projectId, $userId);
+
+        if ($member === null || $member->getRole() === 'owner') {
+            throw new HttpException(404);
+        }
+
+        return $member;
+    }
 
 }

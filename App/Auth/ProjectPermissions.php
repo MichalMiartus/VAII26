@@ -12,14 +12,7 @@ class ProjectPermissions
             return null;
         }
 
-        $members = ProjectMember::getAll(
-            'user_id = ? AND project_id = ?',
-            [$userId, $projectId],
-            null,
-            1
-        );
-
-        $member = $members[0] ?? null;
+        $member = ProjectMember::findByProjectAndUser($projectId, $userId);
 
         return $member?->getRole();
     }

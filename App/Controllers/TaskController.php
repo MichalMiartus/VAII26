@@ -9,7 +9,6 @@ use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 use Framework\Http\HttpException;
 use App\Auth\ProjectPermissions;
-use App\Security\Csrf;
 use App\Services\AttachmentService;
 
 class TaskController extends AuthenticatedController
@@ -21,14 +20,7 @@ class TaskController extends AuthenticatedController
 
     public function save(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
-
-        if (!Csrf::isValid($request, $this->app->getSession())) {
-            throw new HttpException(403);
-        }
-
+        $this->requireValidPost($request);
 
         $titleInput = $request->post('title');
 
@@ -89,10 +81,7 @@ class TaskController extends AuthenticatedController
         }
 
 
-        $projectId = filter_var(
-            $request->post('project_id'),
-            FILTER_VALIDATE_INT
-        );
+        $projectId = $this->requirePositiveId($request->post('project_id'));
 
         if (!is_int($projectId) || $projectId <= 0) {
             throw new HttpException(400);
@@ -173,15 +162,9 @@ class TaskController extends AuthenticatedController
 
     public function delete(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
+        $this->requireValidPost($request);
 
-        if (!Csrf::isValid($request, $this->app->getSession())) {
-            throw new HttpException(403);
-        }
-
-        $id = (int)$request->post('id');
+        $id = $this->requirePositiveId($request->post('id'));
         $task = Task::getOne($id);
 
         if ($task === null) {

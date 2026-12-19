@@ -9,12 +9,6 @@
 /** @var string|null $notice */
 
 $view->setLayout('vybavto');
-
-$roleLabels = [
-        'owner' => 'Vlastník',
-        'editor' => 'Editor',
-        'viewer' => 'Pozorovateľ'
-];
 ?>
 
 <div class="members-page">

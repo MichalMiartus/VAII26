@@ -79,4 +79,12 @@ class Project extends Model
         );
     }
 
+    public function getMembers(): array
+    {
+        return ProjectMember::getAll(
+            'project_id = ?',
+            [$this->getId()],
+            'id ASC'
+        );
+    }
 }

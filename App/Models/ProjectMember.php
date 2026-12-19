@@ -52,4 +52,21 @@ class ProjectMember extends Model
 
         $this->role = $role;
     }
+
+    public static function findByProjectAndUser(int $projectId, int $userId): ?ProjectMember
+    {
+        $members = self::getAll(
+            'project_id = ? AND user_id = ?',
+            [$projectId, $userId],
+            null,
+            1
+        );
+
+        return $members[0] ?? null;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->getOneRelated(User::class, 'user_id');
+    }
 }

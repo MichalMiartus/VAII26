@@ -1,3 +1,5 @@
+import {fetchJson} from './http.js';
+
 const panel = document.getElementById('task-attachments');
 const list = document.getElementById('attachment-list');
 const message = document.getElementById('attachment-message');
@@ -42,17 +44,7 @@ async function loadAttachments() {
     url.searchParams.set('task_id', activeTaskId);
 
     try {
-        const response = await fetch(url, {
-            headers: {
-                'Accept': 'application/json'
-            }
-        });
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const result = await response.json();
+        const result = await fetchJson(url);
 
         if (version !== loadVersion) {
             return;
@@ -105,20 +97,10 @@ function createDeleteForm(attachment) {
         button.disabled = true;
 
         try {
-            const response = await fetch(form.action, {
+            const result = await fetchJson(form.action, {
                 method: 'POST',
-                body: formData,
-                headers: {
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
+                body: formData
             });
-
-            const result = await response.json();
-
-            if (!response.ok || !result.success) {
-                throw new Error('Prílohu sa nepodarilo odstrániť.');
-            }
 
             if (activeTaskId === taskId) {
                 await loadAttachments();
@@ -196,22 +178,10 @@ uploadForm?.addEventListener('submit', async (event) => {
     message.textContent = 'Nahrávam prílohu...';
 
     try {
-        const response = await fetch(uploadForm.action, {
+        await fetchJson(uploadForm.action, {
             method: 'POST',
-            body: formData,
-            headers: {
-                'Accept': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            }
+            body: formData
         });
-
-        const result = await response.json().catch(() => null);
-
-        if (!response.ok || !result?.success) {
-            throw new Error(
-                result?.message ?? 'Prílohu sa nepodarilo nahrať.'
-            );
-        }
 
         if (activeTaskId === taskId) {
             fileInput.value = '';

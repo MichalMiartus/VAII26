@@ -6,7 +6,6 @@ use App\Auth\ProjectPermissions;
 use App\Core\AuthenticatedController;
 use App\Models\Attachment;
 use App\Models\Task;
-use App\Security\Csrf;
 use App\Services\AttachmentService;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
@@ -41,13 +40,7 @@ class AttachmentController extends AuthenticatedController
 
     public function upload(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
-
-        if (!Csrf::isValid($request, $this->app->getSession())) {
-            throw new HttpException(403);
-        }
+        $this->requireValidPost($request);
 
         $task = $this->requireTask(
             $request->post('task_id'),
@@ -119,13 +112,7 @@ class AttachmentController extends AuthenticatedController
 
     public function delete(Request $request): Response
     {
-        if (!$request->isPost()) {
-            throw new HttpException(405);
-        }
-
-        if (!Csrf::isValid($request, $this->app->getSession())) {
-            throw new HttpException(403);
-        }
+        $this->requireValidPost($request);
 
         $attachment = $this->requireAttachment(
             $request->post('id'),
@@ -141,15 +128,9 @@ class AttachmentController extends AuthenticatedController
         ]);
     }
 
-    private function requireAttachment(
-        mixed $idInput,
-        bool $requireEdit = false
-    ): Attachment {
-        $id = filter_var($idInput, FILTER_VALIDATE_INT);
-
-        if (!is_int($id) || $id <= 0) {
-            throw new HttpException(400);
-        }
+    private function requireAttachment(mixed $idInput, bool $requireEdit = false): Attachment
+    {
+        $id = $this->requirePositiveId($idInput);
 
         $attachment = Attachment::getOne($id);
 
@@ -167,11 +148,7 @@ class AttachmentController extends AuthenticatedController
 
     private function requireTask(mixed $idInput, bool $requireEdit = false): Task
     {
-        $id = filter_var($idInput, FILTER_VALIDATE_INT);
-
-        if (!is_int($id) || $id <= 0) {
-            throw new HttpException(400);
-        }
+        $id = $this->requirePositiveId($idInput);
 
         $task = Task::getOne($id);
 

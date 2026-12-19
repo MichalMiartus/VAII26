@@ -3,6 +3,8 @@ import {
     hideAttachments
 } from './task-attachments.js';
 
+import {fetchJson} from './http.js';
+
 const dialog = document.getElementById('task-preview');
 const canEditTasks = dialog.dataset.canEdit === '1';
 const closeDialogButton = document.getElementById('task-preview-close');
@@ -269,22 +271,12 @@ taskEditForm.addEventListener('submit', async (event) => {
     saveDialogButton.disabled = true;
 
     try {
-        const response = await fetch(taskEditForm.action, {
+        const result = await fetchJson(taskEditForm.action, {
             method: 'POST',
-            body: new FormData(taskEditForm),
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json'
-            }
+            body: new FormData(taskEditForm)
         });
 
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const result = await response.json();
-
-        if (!result.success || !result.task) {
+        if (!result.task) {
             throw new Error('Uloženie nebolo úspešné.');
         }
 

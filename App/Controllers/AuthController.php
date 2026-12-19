@@ -3,11 +3,9 @@
 namespace App\Controllers;
 
 use App\Configuration;
-use Exception;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
-use Framework\Http\Responses\ViewResponse;
 use App\Models\User;
 use Framework\Http\HttpException;
 use App\Security\Csrf;
@@ -40,22 +38,14 @@ class AuthController extends BaseController
     {
         $session = $this->app->getSession();
 
-        $csrfToken = $session->get('register_csrf');
-
-        if (!is_string($csrfToken)) {
-            $csrfToken = bin2hex(random_bytes(32));
-            $session->set('register_csrf', $csrfToken);
-        }
+        $csrfToken = Csrf::token($session);
 
         $name = '';
         $email = '';
         $message = null;
 
         if ($request->isPost()) {
-            $submittedToken = $request->post('csrf_token');
-
-            if (!is_string($submittedToken) ||
-                !hash_equals($csrfToken, $submittedToken)) {
+            if (!Csrf::isValid($request, $session)) {
                 throw new HttpException(403);
             }
 
@@ -81,7 +71,7 @@ class AuthController extends BaseController
             } elseif (!is_string($passwordConfirm) ||
                 $password !== $passwordConfirm) {
                 $message = 'Heslá sa nezhodujú.';
-            } elseif (User::getCount('email = ?', [$email]) > 0) {
+            } elseif (User::findByEmail($email) !== null) {
                 $message = 'Používateľ s týmto e-mailom už existuje.';
             } else {
                 $user = new User();
@@ -91,8 +81,6 @@ class AuthController extends BaseController
                 $user->setCreatedAt(date('Y-m-d H:i:s'));
 
                 $user->save();
-
-                $session->remove('register_csrf');
 
                 return $this->redirect($this->url('auth.login'));
             }

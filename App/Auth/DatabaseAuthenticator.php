@@ -10,15 +10,12 @@ class DatabaseAuthenticator extends SessionAuthenticator
 {
     protected function authenticate(string $username, string $password): ?IIdentity
     {
-        $email = mb_strtolower(trim($username));
-
-        if ($email === '' || $password === '') {
+        if (trim($username) === '' || $password === '') {
             return null;
         }
 
-        $users = User::getAll('email = ?', [$email], null, 1);
-        $user = $users[0] ?? null;
-
+        $user = User::findByEmail($username);
+        
         if ($user === null ||
             !password_verify($password, $user->getPasswordHash() ?? '')) {
             return null;
