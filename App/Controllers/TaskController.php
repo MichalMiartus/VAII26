@@ -22,31 +22,8 @@ class TaskController extends AuthenticatedController
     {
         $this->requireValidPost($request);
 
-        $titleInput = $request->post('title');
-
-        if (!is_string($titleInput)) {
-            throw new HttpException(400);
-        }
-
-        $title = trim($titleInput);
-
-        if ($title === '' || mb_strlen($title) > 255) {
-            throw new HttpException(400);
-        }
-
-
-        $descriptionInput = $request->post('description');
-
-        if ($descriptionInput !== null && !is_string($descriptionInput)) {
-            throw new HttpException(400);
-        }
-
-        $description = trim($descriptionInput ?? '');
-
-        if (mb_strlen($description) > 10000) {
-            throw new HttpException(400);
-        }
-
+        $title = $this->validateText($request->post('title'), 255);
+        $description = $this->validateText($request->post('description'), 10000, required: false);
         $status = $request->post('status');
         $priority = $request->post('priority');
 
@@ -89,7 +66,7 @@ class TaskController extends AuthenticatedController
         }
 
         $id = $this->requireFormId($request->post('id'));
-        
+
         if ($request->isAjax() && $id <= 0) {
             throw new HttpException(400);
         }

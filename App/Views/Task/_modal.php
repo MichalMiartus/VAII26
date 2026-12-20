@@ -2,6 +2,7 @@
 
 /** @var \Framework\Support\LinkGenerator $link */
 
+/** @var array $columns */
 /** @var bool $canEditTasks */
 /** @var \App\Models\Project $project */
 /** @var string $csrfToken */
@@ -78,10 +79,21 @@
                 <label for="task-edit-status"
                        class="task-preview-label">Stav</label>
 
-                <select id="task-edit-status" name="status" <?= $canEditTasks ? '' : 'disabled' ?>>
-                    <option value="todo" selected>TO DO</option>
-                    <option value="in_progress">IN PROGRESS</option>
-                    <option value="done">DONE</option>
+                <select id="task-edit-status"
+                        name="status"
+                        <?= $canEditTasks ? '' : 'disabled' ?>>
+
+                    <?php
+                    foreach ($columns as $status => $label): ?>
+
+                        <option value="<?= e($status) ?>"
+                                <?= $status === 'todo' ? 'selected' : '' ?>>
+                            <?= e($label) ?>
+                        </option>
+
+                    <?php
+                    endforeach; ?>
+
                 </select>
             </div>
 

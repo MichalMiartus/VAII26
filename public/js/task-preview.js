@@ -50,15 +50,8 @@ function setTaskMode(isNew) {
     deleteTaskButton.disabled = isNew;
 }
 
-function formatDateString(dueDate) {
-    if (!dueDate) {
-        return '';
-    }
-    return dueDate.slice(0, 10);
-}
-
 function updateTaskCard(taskCard, task) {
-    const dueDate = formatDateString(task.due_date);
+    const dueDate = task.due_date ?? '';
 
     taskCard.dataset.priority = task.priority;
     taskCard.dataset.dueDate = dueDate;
@@ -163,7 +156,7 @@ taskCards.forEach(taskCard => {
         taskPreviewDescription.value = (taskCardDescription?.textContent ?? '').trim();
         taskPreviewPriority.value = taskCard.dataset.priority;
         taskPreviewStatus.value = taskCard.dataset.status;
-        taskPreviewDueDate.value = formatDateString(taskCard.dataset.dueDate);
+        taskPreviewDueDate.value = taskCard.dataset.dueDate ?? '';
 
         openAttachments(taskPreviewId.value);
         dialog.showModal();

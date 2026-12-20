@@ -64,17 +64,11 @@ class ProjectController extends AuthenticatedController
             throw new HttpException(400);
         }
 
-        $name = trim($nameInput);
-        $description = trim($descriptionInput ?? '');
-        $type = $typeInput;
+        $name = $this->validateText($request->post('name'), 150);
 
-        if ($name === '' || mb_strlen($name) > 150) {
-            throw new HttpException(400);
-        }
+        $description = $this->validateText($request->post('description'), 10000, required: false);
 
-        if (mb_strlen($description) > 10000) {
-            throw new HttpException(400);
-        }
+        $type = $request->post('type');
 
         if (!in_array($type, ['personal', 'team'], true)) {
             throw new HttpException(400);
@@ -194,21 +188,5 @@ class ProjectController extends AuthenticatedController
             'csrfToken' => Csrf::token($this->app->getSession())
         ]);
     }
-
-    private function requireOwnedProject(int $projectId): Project
-    {
-        $project = Project::getOne($projectId);
-
-        if ($project === null ||
-            !ProjectPermissions::canManageProject(
-                $this->user->getId(),
-                $projectId
-            )) {
-            throw new HttpException(404);
-        }
-
-        return $project;
-    }
-
 
 }

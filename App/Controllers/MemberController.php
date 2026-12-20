@@ -103,11 +103,7 @@ class MemberController extends AuthenticatedController
             $message = 'Člen bol úspešne pridaný.';
         }
 
-        $this->app->getSession()->set('member_notice', $message);
-
-        return $this->redirect(
-            $this->url('member.index', ['id' => $projectId])
-        );
+        return $this->redirectWithNotice($projectId, $message);
     }
 
 
@@ -134,13 +130,9 @@ class MemberController extends AuthenticatedController
         $member->setRole($newRole);
         $member->save();
 
-        $this->app->getSession()->set(
-            'member_notice',
+        return $this->redirectWithNotice(
+            $projectId,
             'Rola člena bola úspešne zmenená.'
-        );
-
-        return $this->redirect(
-            $this->url('member.index', ['id' => $projectId])
         );
     }
 
@@ -162,27 +154,18 @@ class MemberController extends AuthenticatedController
 
         $member->delete();
 
-        $this->app->getSession()->set(
-            'member_notice',
+        return $this->redirectWithNotice(
+            $projectId,
             'Člen bol úspešne odstránený z projektu.'
-        );
-
-        return $this->redirect(
-            $this->url('member.index', ['id' => $projectId])
         );
     }
 
     private function requireManagedTeamProject(mixed $idInput): Project
     {
         $projectId = $this->requirePositiveId($idInput);
-        $project = Project::getOne($projectId);
+        $project = $this->requireOwnedProject($projectId);
 
-        if ($project === null
-            || $project->getType() !== 'team'
-            || !ProjectPermissions::canManageProject(
-                $this->user->getId(),
-                $projectId
-            )) {
+        if ($project->getType() !== 'team') {
             throw new HttpException(404);
         }
 
@@ -202,4 +185,14 @@ class MemberController extends AuthenticatedController
         return $member;
     }
 
+    private function redirectWithNotice(
+        int $projectId,
+        string $message
+    ): Response {
+        $this->app->getSession()->set('member_notice', $message);
+
+        return $this->redirect(
+            $this->url('member.index', ['id' => $projectId])
+        );
+    }
 }

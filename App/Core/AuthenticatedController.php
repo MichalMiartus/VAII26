@@ -9,6 +9,7 @@ use Framework\Http\Request;
 use Framework\Http\Responses\ViewResponse;
 use App\Security\Csrf;
 use Framework\Http\HttpException;
+use App\Auth\ProjectPermissions;
 
 abstract class AuthenticatedController extends BaseController
 {
@@ -68,5 +69,40 @@ abstract class AuthenticatedController extends BaseController
         }
 
         return $this->requireId($input, 0);
+    }
+
+    protected function validateText(mixed $input, int $maxLength, bool $required = true): string
+    {
+        if ($input === null && !$required) {
+            return '';
+        }
+
+        if (!is_string($input)) {
+            throw new HttpException(400);
+        }
+
+        $value = trim($input);
+
+        if (($required && $value === '')
+            || mb_strlen($value) > $maxLength) {
+            throw new HttpException(400);
+        }
+
+        return $value;
+    }
+
+    protected function requireOwnedProject(int $projectId): Project
+    {
+        $project = Project::getOne($projectId);
+
+        if ($project === null ||
+            !ProjectPermissions::canManageProject(
+                $this->user->getId(),
+                $projectId
+            )) {
+            throw new HttpException(404);
+        }
+
+        return $project;
     }
 }
