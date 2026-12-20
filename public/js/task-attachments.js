@@ -153,6 +153,14 @@ uploadForm?.addEventListener('submit', async (event) => {
         return;
     }
 
+    const allowedExtensions = ['.pdf', '.png', '.jpg', '.jpeg'];
+    const fileName = file.name.toLowerCase();
+
+    if (!allowedExtensions.some(extension => fileName.endsWith(extension))) {
+        message.textContent = 'Nepodporovaný typ súboru.';
+        return;
+    }
+
     const taskId = activeTaskId;
     const formData = new FormData(uploadForm);
 

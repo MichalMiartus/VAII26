@@ -1,6 +1,7 @@
 <?php
 
 /** @var \App\Models\Project $project */
+
 /** @var \App\Models\Task[] $projectTasks */
 /** @var bool $canManageProject */
 /** @var string $csrfToken */
@@ -18,16 +19,14 @@
 
         <span class="projects-type">
                             <?= $project->getType() === 'team'
-                                ? 'Tímový'
-                                : 'Osobný' ?>
+                                    ? 'Tímový'
+                                    : 'Osobný' ?>
                         </span>
     </div>
 
     <?php
     if ($project->getDescription()): ?>
-        <p class="projects-description">
-            <?= e($project->getDescription()) ?>
-        </p>
+        <p class="projects-description"><?= e($project->getDescription()) ?></p>
     <?php
     endif; ?>
 
@@ -66,7 +65,7 @@
         <div class="projects-actions">
             <a class="projects-edit-button"
                href="<?= $link->url('project.edit', [
-                   'id' => $project->getId()
+                       'id' => $project->getId()
                ]) ?>">
                 Upraviť
             </a>
@@ -86,11 +85,11 @@
                         type="submit"
                         data-confirm-title="Odstrániť projekt?"
                         data-confirm="<?= e(
-                            'Naozaj chceš odstrániť projekt „' .
-                            $project->getName() .
-                            '“ a všetky jeho úlohy (' .
-                            count($projectTasks) .
-                            ')? Túto akciu nemožno vrátiť späť.'
+                                'Naozaj chceš odstrániť projekt „' .
+                                $project->getName() .
+                                '“ a všetky jeho úlohy (' .
+                                count($projectTasks) .
+                                ')? Túto akciu nemožno vrátiť späť.'
                         ) ?>">
                     Odstrániť
                 </button>

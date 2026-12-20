@@ -149,17 +149,8 @@ class AttachmentController extends AuthenticatedController
     private function requireTask(mixed $idInput, bool $requireEdit = false): Task
     {
         $id = $this->requirePositiveId($idInput);
-
-        $task = Task::getOne($id);
-
-        if ($task === null) {
-            throw new HttpException(404);
-        }
-
-        $role = ProjectPermissions::getRole(
-            $this->user->getId(),
-            $task->getProjectId()
-        );
+        $task = $this->requireExistingTask($id);
+        $role = ProjectPermissions::getRole($this->user->getId(), $task->getProjectId());
 
         if ($role === null) {
             throw new HttpException(404);

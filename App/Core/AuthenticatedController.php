@@ -10,6 +10,7 @@ use Framework\Http\Responses\ViewResponse;
 use App\Security\Csrf;
 use Framework\Http\HttpException;
 use App\Auth\ProjectPermissions;
+use App\Models\Task;
 
 abstract class AuthenticatedController extends BaseController
 {
@@ -22,15 +23,12 @@ abstract class AuthenticatedController extends BaseController
 
     protected function getAccessibleProjects(): array
     {
-        return $this->accessibleProjects ??=
-            Project::getForUser($this->user->getId());
+        return $this->accessibleProjects ??= Project::getForUser($this->user->getId());
     }
 
     protected function html(array $data = [], ?string $viewName = null): ViewResponse
     {
-        LayoutContext::setSidebarProjects(
-            $this->getAccessibleProjects()
-        );
+        LayoutContext::setSidebarProjects($this->getAccessibleProjects());
 
         return parent::html($data, $viewName);
     }
@@ -104,5 +102,16 @@ abstract class AuthenticatedController extends BaseController
         }
 
         return $project;
+    }
+
+    protected function requireExistingTask(int $taskId): Task
+    {
+        $task = Task::getOne($taskId);
+
+        if ($task === null) {
+            throw new HttpException(404);
+        }
+
+        return $task;
     }
 }

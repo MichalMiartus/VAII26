@@ -26,10 +26,7 @@ $dueDate = $task->getDueDate() ?? '';
         </h4>
     </div>
 
-    <p class="kanban-task-description"
-            <?= $description === '' ? 'hidden' : '' ?>>
-        <?= e($description) ?>
-    </p>
+    <p class="kanban-task-description"<?= $description === '' ? 'hidden' : '' ?>><?= e($description) ?></p>
 
     <div class="kanban-task-bottom">
 

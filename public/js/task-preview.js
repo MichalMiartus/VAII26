@@ -209,9 +209,7 @@ taskEditForm.addEventListener('submit', async (event) => {
             throw new Error('Uloženie nebolo úspešné.');
         }
 
-        const taskCard = Array.from(taskCards).find(
-            card => card.dataset.taskId === String(result.task.id)
-        );
+        const taskCard = document.querySelector(`.task-card[data-task-id="${result.task.id}"]`);
 
         if (!taskCard) {
             window.location.reload();

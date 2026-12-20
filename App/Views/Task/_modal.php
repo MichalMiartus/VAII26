@@ -59,7 +59,9 @@
             <textarea id="task-edit-description"
                       name="description"
                       rows="3"
-                      <?= $canEditTasks ? '' : 'disabled' ?>></textarea>
+                      maxlength="10000"
+                      <?= $canEditTasks ? '' : 'disabled' ?>
+            ></textarea>
         </div>
 
         <div class="task-preview-details task-edit-details">

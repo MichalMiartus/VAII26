@@ -24,7 +24,10 @@ $view->setLayout('vybavto');
            maxlength="150" required>
 
     <label for="description">Popis projektu</label>
-    <textarea id="description" name="description"><?= e($project->getDescription() ?? '') ?></textarea>
+    <textarea id="description"
+              name="description"
+              maxlength="10000"><?= e($project->getDescription() ?? '') ?>
+    </textarea>
 
 
     <label for="type">Typ projektu</label>

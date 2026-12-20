@@ -95,4 +95,14 @@ class Project extends Model
                 [$this->getId(), $userId]
             ) > 0;
     }
+
+    public function getAttachments(): array
+    {
+        return Attachment::getAll(
+            'task_id IN (
+            SELECT id FROM tasks WHERE project_id = ?
+        )',
+            [$this->getId()]
+        );
+    }
 }

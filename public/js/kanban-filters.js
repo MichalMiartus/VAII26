@@ -30,6 +30,23 @@ function updateColumns() {
     });
 }
 
+function matchesDueDate(card, filter, today, nextWeek) {
+    const dueDate = card.dataset.dueDate;
+
+    switch (filter) {
+        case 'no-date':
+            return dueDate === '';
+        case 'today':
+            return dueDate === today;
+        case 'overdue':
+            return dueDate !== '' && dueDate < today && card.dataset.status !== 'done';
+        case 'next-7-days':
+            return dueDate >= today && dueDate <= nextWeek;
+        default:
+            return true;
+    }
+}
+
 export function applyFilters() {
     const selectedPriority = priorityFilter.value;
     const chosenTitle = titleFilter.value.trim();
@@ -45,8 +62,6 @@ export function applyFilters() {
     cards.forEach(card => {
         const taskTitle = card.querySelector('.kanban-task-title').textContent;
         const taskPriority = card.dataset.priority;
-        const taskDueDate = card.dataset.dueDate;
-        const taskStatus = card.dataset.status;
 
         const priorityMismatch =
             selectedPriority !== taskPriority && selectedPriority !== '';
@@ -54,16 +69,7 @@ export function applyFilters() {
         const titleMismatch =
             !taskTitle.toLowerCase().includes(chosenTitle.toLowerCase());
 
-        const dueDateMismatch =
-            (selectedDueDate === 'no-date' && taskDueDate !== '') ||
-            (selectedDueDate === 'today' && taskDueDate !== todayDate) ||
-            (selectedDueDate === 'overdue' &&
-                (taskStatus === 'done' ||
-                    taskDueDate >= todayDate ||
-                    taskDueDate === '')) ||
-            (selectedDueDate === 'next-7-days' &&
-                (taskDueDate < todayDate ||
-                    taskDueDate > nextWeekDate));
+        const dueDateMismatch = !matchesDueDate(card, selectedDueDate, todayDate, nextWeekDate);
 
         card.hidden = priorityMismatch || titleMismatch || dueDateMismatch;
     });

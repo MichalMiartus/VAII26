@@ -20,9 +20,7 @@ class MemberController extends AuthenticatedController
             throw new HttpException(405);
         }
 
-        $project = $this->requireManagedTeamProject(
-            $request->get('id')
-        );
+        $project = $this->requireManagedTeamProject($request->get('id'));
 
         $projectMembers = $project->getMembers();
 
@@ -62,21 +60,13 @@ class MemberController extends AuthenticatedController
     {
         $this->requireValidPost($request);
 
-        $project = $this->requireManagedTeamProject(
-            $request->post('project_id')
-        );
+        $project = $this->requireManagedTeamProject($request->post('project_id'));
 
         $projectId = $project->getId();
 
-        $emailInput = $request->post('email');
-        $roleInput = $request->post('role');
+        $email = mb_strtolower($this->validateText($request->post('email'), 255));
 
-        if (!is_string($emailInput) || !is_string($roleInput)) {
-            throw new HttpException(400);
-        }
-
-        $email = mb_strtolower(trim($emailInput));
-        $role = $roleInput;
+        $role = $request->post('role');
 
         if (strlen($email) > 255
             || !filter_var($email, FILTER_VALIDATE_EMAIL)
@@ -88,10 +78,7 @@ class MemberController extends AuthenticatedController
 
         if ($memberUser === null) {
             $message = 'Používateľ s týmto e-mailom neexistuje.';
-        } elseif (ProjectPermissions::getRole(
-                $memberUser->getId(),
-                $projectId
-            ) !== null) {
+        } elseif (ProjectPermissions::getRole($memberUser->getId(), $projectId) !== null) {
             $message = 'Používateľ už je členom projektu.';
         } else {
             $member = new ProjectMember();
@@ -111,9 +98,7 @@ class MemberController extends AuthenticatedController
     {
         $this->requireValidPost($request);
 
-        $project = $this->requireManagedTeamProject(
-            $request->post('project_id')
-        );
+        $project = $this->requireManagedTeamProject($request->post('project_id'));
 
         $projectId = $project->getId();
         $newRole = $request->post('role');
@@ -122,18 +107,12 @@ class MemberController extends AuthenticatedController
             throw new HttpException(400);
         }
 
-        $member = $this->requireEditableMember(
-            $projectId,
-            $request->post('user_id')
-        );
+        $member = $this->requireEditableMember($projectId, $request->post('user_id'));
 
         $member->setRole($newRole);
         $member->save();
 
-        return $this->redirectWithNotice(
-            $projectId,
-            'Rola člena bola úspešne zmenená.'
-        );
+        return $this->redirectWithNotice($projectId, 'Rola člena bola úspešne zmenená.');
     }
 
 
@@ -141,23 +120,15 @@ class MemberController extends AuthenticatedController
     {
         $this->requireValidPost($request);
 
-        $project = $this->requireManagedTeamProject(
-            $request->post('project_id')
-        );
+        $project = $this->requireManagedTeamProject($request->post('project_id'));
 
         $projectId = $project->getId();
 
-        $member = $this->requireEditableMember(
-            $projectId,
-            $request->post('user_id')
-        );
+        $member = $this->requireEditableMember($projectId, $request->post('user_id'));
 
         $member->delete();
 
-        return $this->redirectWithNotice(
-            $projectId,
-            'Člen bol úspešne odstránený z projektu.'
-        );
+        return $this->redirectWithNotice($projectId, 'Člen bol úspešne odstránený z projektu.');
     }
 
     private function requireManagedTeamProject(mixed $idInput): Project
@@ -185,14 +156,10 @@ class MemberController extends AuthenticatedController
         return $member;
     }
 
-    private function redirectWithNotice(
-        int $projectId,
-        string $message
-    ): Response {
+    private function redirectWithNotice(int $projectId, string $message): Response
+    {
         $this->app->getSession()->set('member_notice', $message);
 
-        return $this->redirect(
-            $this->url('member.index', ['id' => $projectId])
-        );
+        return $this->redirect($this->url('member.index', ['id' => $projectId]));
     }
 }

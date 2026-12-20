@@ -33,13 +33,7 @@ class TaskController extends AuthenticatedController
         }
 
 
-        $dueDateInput = $request->post('due_date');
-
-        if ($dueDateInput !== null && !is_string($dueDateInput)) {
-            throw new HttpException(400);
-        }
-
-        $dueDate = trim($dueDateInput ?? '');
+        $dueDate = $this->validateText($request->post('due_date'), 10, required: false);
 
         if ($dueDate !== '') {
             $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $dueDate);
@@ -73,11 +67,7 @@ class TaskController extends AuthenticatedController
 
 
         if ($id > 0) {
-            $task = Task::getOne($id);
-
-            if ($task === null) {
-                throw new HttpException(404);
-            }
+            $task = $this->requireExistingTask($id);
 
             if ($task->getProjectId() !== $projectId) {
                 throw new HttpException(404);
@@ -120,12 +110,7 @@ class TaskController extends AuthenticatedController
         $this->requireValidPost($request);
 
         $id = $this->requirePositiveId($request->post('id'));
-        $task = Task::getOne($id);
-
-        if ($task === null) {
-            throw new HttpException(404);
-        }
-
+        $task = $this->requireExistingTask($id);
         $projectId = $task->getProjectId();
 
         if (!ProjectPermissions::canEditTasks(

@@ -53,21 +53,8 @@ class ProjectController extends AuthenticatedController
     {
         $this->requireValidPost($request);
 
-        $nameInput = $request->post('name');
-        $descriptionInput = $request->post('description');
-        $typeInput = $request->post('type');
-
-        if (!is_string($nameInput)
-            || !is_string($typeInput)
-            || ($descriptionInput !== null
-                && !is_string($descriptionInput))) {
-            throw new HttpException(400);
-        }
-
         $name = $this->validateText($request->post('name'), 150);
-
         $description = $this->validateText($request->post('description'), 10000, required: false);
-
         $type = $request->post('type');
 
         if (!in_array($type, ['personal', 'team'], true)) {
@@ -145,14 +132,7 @@ class ProjectController extends AuthenticatedController
         $id = $this->requirePositiveId($request->post('id'));
         $project = $this->requireOwnedProject($id);
 
-        $attachments = [];
-
-        foreach ($project->getTasks() as $task) {
-            $attachments = array_merge(
-                $attachments,
-                $task->getAttachments()
-            );
-        }
+        $attachments = $project->getAttachments();
 
         $project->delete();
 
