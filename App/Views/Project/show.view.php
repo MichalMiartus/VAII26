@@ -7,7 +7,10 @@
 /** @var \Framework\Auth\AppUser $user */
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \App\Models\Project $project */
-/** @var \App\Models\Task[] $tasks */
+/** @var array<string, \App\Models\Task[]> $tasksByStatus */
+/** @var int $totalTasks */
+/** @var int $completedTasks */
+/** @var int|float $progress */
 /** @var string $csrfToken */
 
 $view->setLayout('vybavto');
@@ -30,19 +33,6 @@ $priorities = [
         'medium' => 'Stredná priorita',
         'high' => 'Vysoká priorita'
 ];
-
-$totalTasks = count($tasks);
-
-$completedTasks = count(
-        array_filter(
-                $tasks,
-                fn($task) => $task->getStatus() === 'done'
-        )
-);
-
-$progress = $totalTasks > 0
-        ? round($completedTasks / $totalTasks * 100)
-        : 0;
 ?>
 
 <div class="project-detail">
@@ -168,10 +158,7 @@ $progress = $totalTasks > 0
             foreach ($columns as $status => $label): ?>
 
                 <?php
-                $columnTasks = array_filter(
-                        $tasks,
-                        fn($task) => $task->getStatus() === $status
-                );
+                $columnTasks = $tasksByStatus[$status] ?? [];
                 ?>
 
                 <section class="kanban-column"

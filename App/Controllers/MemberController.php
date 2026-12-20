@@ -66,11 +66,10 @@ class MemberController extends AuthenticatedController
 
         $email = mb_strtolower($this->validateText($request->post('email'), 255));
 
-        $role = $request->post('role');
+        $role = $this->requireAssignableRole($request->post('role'));
 
         if (strlen($email) > 255
-            || !filter_var($email, FILTER_VALIDATE_EMAIL)
-            || !in_array($role, ['editor', 'viewer'], true)) {
+            || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new HttpException(400);
         }
 
@@ -101,11 +100,7 @@ class MemberController extends AuthenticatedController
         $project = $this->requireManagedTeamProject($request->post('project_id'));
 
         $projectId = $project->getId();
-        $newRole = $request->post('role');
-
-        if (!in_array($newRole, ['editor', 'viewer'], true)) {
-            throw new HttpException(400);
-        }
+        $newRole = $this->requireAssignableRole($request->post('role'));
 
         $member = $this->requireEditableMember($projectId, $request->post('user_id'));
 
@@ -154,6 +149,15 @@ class MemberController extends AuthenticatedController
         }
 
         return $member;
+    }
+
+    private function requireAssignableRole(mixed $role): string
+    {
+        if (!in_array($role, ['editor', 'viewer'], true)) {
+            throw new HttpException(400);
+        }
+
+        return $role;
     }
 
     private function redirectWithNotice(int $projectId, string $message): Response

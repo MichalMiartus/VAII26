@@ -12,7 +12,7 @@ $dueDate = $task->getDueDate() ?? '';
 <article class="task-card"
          data-task-id="<?= (int)$task->getId() ?>"
          data-priority="<?= e($task->getPriority()) ?>"
-         data-due-date="<?= e($task->getDueDate()) ?>"
+         data-due-date="<?= e($dueDate) ?>"
          data-status="<?= e($task->getStatus()) ?>"
          role="button"
          tabindex="0"
@@ -26,7 +26,7 @@ $dueDate = $task->getDueDate() ?? '';
         </h4>
     </div>
 
-    <p class="kanban-task-description"<?= $description === '' ? 'hidden' : '' ?>><?= e($description) ?></p>
+    <p class="kanban-task-description" <?= $description === '' ? 'hidden' : '' ?>><?= e($description) ?></p>
 
     <div class="kanban-task-bottom">
 

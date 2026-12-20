@@ -159,9 +159,24 @@ class ProjectController extends AuthenticatedController
             throw new HttpException(404);
         }
 
+        $tasks = $project->getTasks();
+        $tasksByStatus = [];
+
+        foreach ($tasks as $task) {
+            $tasksByStatus[$task->getStatus()][] = $task;
+        }
+
+        $totalTasks = count($tasks);
+        $completedTasks = count($tasksByStatus['done'] ?? []);
+
+        $progress = $totalTasks > 0 ? round($completedTasks / $totalTasks * 100) : 0;
+
         return $this->html([
             'project' => $project,
-            'tasks' => $project->getTasks(),
+            'tasksByStatus' => $tasksByStatus,
+            'totalTasks' => $totalTasks,
+            'completedTasks' => $completedTasks,
+            'progress' => $progress,
             'role' => $role,
             'canEditTasks' => ProjectPermissions::canEditTasksForRole($role),
             'canManageProject' => ProjectPermissions::canManageProjectForRole($role),

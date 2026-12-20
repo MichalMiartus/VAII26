@@ -28,17 +28,15 @@ class HomeController extends AuthenticatedController
             foreach ($tasks as $task) {
                 $status = $task->getStatus();
 
-                if ($status !== 'done') {
+                if ($status === 'done') {
+                    $completedTasks++;
+                    $doneInProject++;
+                } else {
                     $activeTasks++;
                 }
 
                 if ($status === 'in_progress') {
                     $inProgressTasks++;
-                }
-
-                if ($status === 'done') {
-                    $completedTasks++;
-                    $doneInProject++;
                 }
             }
 

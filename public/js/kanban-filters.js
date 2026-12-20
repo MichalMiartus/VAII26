@@ -41,7 +41,7 @@ function matchesDueDate(card, filter, today, nextWeek) {
         case 'overdue':
             return dueDate !== '' && dueDate < today && card.dataset.status !== 'done';
         case 'next-7-days':
-            return dueDate >= today && dueDate <= nextWeek;
+            return dueDate >= today && dueDate < nextWeek;
         default:
             return true;
     }
@@ -49,7 +49,7 @@ function matchesDueDate(card, filter, today, nextWeek) {
 
 export function applyFilters() {
     const selectedPriority = priorityFilter.value;
-    const chosenTitle = titleFilter.value.trim();
+    const chosenTitle = titleFilter.value.trim().toLowerCase();
     const selectedDueDate = dueDateFilter.value;
 
     const today = new Date();
@@ -63,11 +63,9 @@ export function applyFilters() {
         const taskTitle = card.querySelector('.kanban-task-title').textContent;
         const taskPriority = card.dataset.priority;
 
-        const priorityMismatch =
-            selectedPriority !== taskPriority && selectedPriority !== '';
+        const priorityMismatch = selectedPriority !== taskPriority && selectedPriority !== '';
 
-        const titleMismatch =
-            !taskTitle.toLowerCase().includes(chosenTitle.toLowerCase());
+        const titleMismatch = !taskTitle.toLowerCase().includes(chosenTitle);
 
         const dueDateMismatch = !matchesDueDate(card, selectedDueDate, todayDate, nextWeekDate);
 

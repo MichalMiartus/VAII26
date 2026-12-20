@@ -153,7 +153,7 @@ uploadForm?.addEventListener('submit', async (event) => {
         return;
     }
 
-    const allowedExtensions = ['.pdf', '.png', '.jpg', '.jpeg'];
+    const allowedExtensions = fileInput.accept.split(',');
     const fileName = file.name.toLowerCase();
 
     if (!allowedExtensions.some(extension => fileName.endsWith(extension))) {
