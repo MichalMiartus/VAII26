@@ -79,9 +79,4 @@ class Attachment extends Model
     {
         $this->created_at = $createdAt;
     }
-
-    public function getTask(): ?Task
-    {
-        return $this->getOneRelated(Task::class, 'task_id');
-    }
 }

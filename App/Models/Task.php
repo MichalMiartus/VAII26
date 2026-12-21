@@ -79,11 +79,6 @@ class Task extends Model
         $this->project_id = $project_id;
     }
 
-    public function getProject(): ?Project
-    {
-        return $this->getOneRelated(Project::class, 'project_id');
-    }
-
     public function getAttachments(): array
     {
         return $this->getAllRelated(Attachment::class, 'task_id');

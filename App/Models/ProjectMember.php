@@ -55,14 +55,7 @@ class ProjectMember extends Model
 
     public static function findByProjectAndUser(int $projectId, int $userId): ?ProjectMember
     {
-        $members = self::getAll(
-            'project_id = ? AND user_id = ?',
-            [$projectId, $userId],
-            null,
-            1
-        );
-
-        return $members[0] ?? null;
+        return self::getAll('project_id = ? AND user_id = ?', [$projectId, $userId])[0] ?? null;
     }
 
     public static function getRolesForUser(int $userId): array

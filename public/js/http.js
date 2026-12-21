@@ -8,7 +8,6 @@ export async function fetchJson(url, options = {}) {
         ...options,
         headers: {
             'Accept': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
             ...options.headers
         }
     });

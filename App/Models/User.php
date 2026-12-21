@@ -61,13 +61,6 @@ class User extends Model
     {
         $email = mb_strtolower(trim($email));
 
-        $users = self::getAll(
-            'email = ?',
-            [$email],
-            null,
-            1
-        );
-
-        return $users[0] ?? null;
+        return self::getAll('email = ?', [$email])[0] ?? null;
     }
 }

@@ -56,7 +56,7 @@ class AttachmentController extends AuthenticatedController
         try {
             $service = new AttachmentService();
 
-            $attachment = $service->upload(
+            $service->upload(
                 $file,
                 $task,
                 $this->user->getId()
@@ -75,10 +75,7 @@ class AttachmentController extends AuthenticatedController
             ])->setStatusCode(500);
         }
 
-        return $this->json([
-            'success' => true,
-            'attachment' => $this->attachmentData($attachment)
-        ])->setStatusCode(201);
+        return $this->json(['success' => true])->setStatusCode(201);
     }
 
     public function download(Request $request): Response

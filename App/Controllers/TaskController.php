@@ -56,10 +56,11 @@ class TaskController extends AuthenticatedController
 
         $id = $this->requireFormId($request->post('id'));
 
-        if ($request->isAjax() && $id <= 0) {
+        $wantsJson = $request->wantsJson();
+
+        if ($wantsJson && $id <= 0) {
             throw new HttpException(400);
         }
-
 
         if ($id > 0) {
             $task = $this->requireExistingTask($id);
@@ -81,7 +82,7 @@ class TaskController extends AuthenticatedController
 
         $task->save();
 
-        if ($request->isAjax()) {
+        if ($wantsJson) {
             return $this->json([
                 'success' => true,
                 'task' => [
