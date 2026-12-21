@@ -7,8 +7,6 @@
 /** @var array $members */
 /** @var string $csrfToken */
 /** @var string|null $notice */
-
-$view->setLayout('vybavto');
 ?>
 
 <div class="members-page">

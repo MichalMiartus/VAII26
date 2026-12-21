@@ -13,8 +13,6 @@
 /** @var int|float $progress */
 /** @var string $csrfToken */
 
-$view->setLayout('vybavto');
-
 $roleLabels = [
         'owner' => 'Vlastník',
         'editor' => 'Editor',

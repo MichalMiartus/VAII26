@@ -4,8 +4,6 @@
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \App\Models\Project $project */
 /** @var \App\Security\Csrf $csrfToken */
-
-$view->setLayout('vybavto');
 ?>
 
 <h1 class="task-page-title">

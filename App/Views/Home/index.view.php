@@ -1,13 +1,12 @@
 <?php
 /** @var \Framework\Support\LinkGenerator $link */
+
 /** @var \Framework\Support\View $view */
 /** @var int $activeTasks */
 /** @var int $inProgressTasks */
 /** @var int $completedTasks */
 /** @var array $projectItems */
 /** @var int $completedProjects */
-
-$view->setLayout('vybavto');
 
 $statCards = [
         [
@@ -35,22 +34,28 @@ $statCards = [
 <h2>Dashboard</h2>
 
 <section class="dashboard-stats" aria-label="Moje štatistiky">
-    <?php foreach ($statCards as $stat): ?>
-        <?php require __DIR__ . '/_stat-card.php'; ?>
-    <?php endforeach; ?>
+    <?php
+    foreach ($statCards as $stat): ?>
+        <?php
+        require __DIR__ . '/_stat-card.php'; ?>
+    <?php
+    endforeach; ?>
 </section>
 
 
 <section class="dashboard-projects">
     <h3>Moje projekty</h3>
 
-    <?php if (empty($projectItems)): ?>
+    <?php
+    if (empty($projectItems)): ?>
         <p>Zatiaľ nemáš žiadne projekty.</p>
-    <?php else: ?>
+    <?php
+    else: ?>
 
         <div class="projects-grid">
 
-            <?php foreach ($projectItems as $item): ?>
+            <?php
+            foreach ($projectItems as $item): ?>
                 <?php
                 $project = $item['project'];
                 $total = $item['total'];
@@ -58,11 +63,14 @@ $statCards = [
                 $progress = $item['progress'];
                 ?>
 
-                <?php require __DIR__ . '/_summary-card.php'; ?>
+                <?php
+                require __DIR__ . '/_summary-card.php'; ?>
 
-            <?php endforeach; ?>
+            <?php
+            endforeach; ?>
 
         </div>
 
-    <?php endif; ?>
+    <?php
+    endif; ?>
 </section>

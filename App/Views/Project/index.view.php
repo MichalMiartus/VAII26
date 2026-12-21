@@ -4,8 +4,6 @@
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var array $projectItems */
 /** @var string $csrfToken */
-
-$view->setLayout('vybavto');
 ?>
 
 <div class="projects-page">
@@ -35,16 +33,19 @@ $view->setLayout('vybavto');
 
         <div class="projects-grid">
 
-            <?php foreach ($projectItems as $item): ?>
+            <?php
+            foreach ($projectItems as $item): ?>
                 <?php
                 $project = $item['project'];
                 $projectTasks = $item['tasks'];
                 $canManageProject = $item['canManageProject'];
                 ?>
 
-                <?php require __DIR__ . '/_card.php'; ?>
+                <?php
+                require __DIR__ . '/_card.php'; ?>
 
-            <?php endforeach; ?>
+            <?php
+            endforeach; ?>
 
         </div>
 
