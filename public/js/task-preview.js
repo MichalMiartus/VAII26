@@ -103,8 +103,8 @@ function moveTaskCard(taskCard, status) {
 function updateProjectSummary() {
     const totalTasks = taskCards.length;
 
-    const completedTasks = Array.from(taskCards).filter(
-        taskCard => taskCard.dataset.status === 'done'
+    const completedTasks = document.querySelectorAll(
+        '.task-card[data-status="done"]'
     ).length;
 
     const progress = totalTasks > 0
@@ -153,10 +153,10 @@ taskCards.forEach(taskCard => {
 
         const taskCardDescription = taskCard.querySelector('.kanban-task-description');
 
-        taskPreviewDescription.value = (taskCardDescription?.textContent ?? '').trim();
+        taskPreviewDescription.value = taskCardDescription.textContent.trim();
         taskPreviewPriority.value = taskCard.dataset.priority;
         taskPreviewStatus.value = taskCard.dataset.status;
-        taskPreviewDueDate.value = taskCard.dataset.dueDate ?? '';
+        taskPreviewDueDate.value = taskCard.dataset.dueDate;
 
         openAttachments(taskPreviewId.value);
         dialog.showModal();
@@ -193,10 +193,6 @@ taskEditForm.addEventListener('submit', async (event) => {
 
     event.preventDefault();
 
-    if (!taskEditForm.reportValidity()) {
-        return;
-    }
-
     saveDialogButton.disabled = true;
 
     try {
@@ -220,11 +216,9 @@ taskEditForm.addEventListener('submit', async (event) => {
 
         updateTaskCard(taskCard, result.task);
 
-        if (previousStatus !== result.task.status) {
-            if (!moveTaskCard(taskCard, result.task.status)) {
-                window.location.reload();
-                return;
-            }
+        if (previousStatus !== result.task.status && !moveTaskCard(taskCard, result.task.status)) {
+            window.location.reload();
+            return;
         }
 
         updateProjectSummary();

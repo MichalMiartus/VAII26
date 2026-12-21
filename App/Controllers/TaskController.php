@@ -48,10 +48,6 @@ class TaskController extends AuthenticatedController
 
         $projectId = $this->requirePositiveId($request->post('project_id'));
 
-        if (Project::getOne($projectId) === null) {
-            throw new HttpException(400);
-        }
-
         if (!ProjectPermissions::canEditTasks(
             $this->user->getId(),
             $projectId

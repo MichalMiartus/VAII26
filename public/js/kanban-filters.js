@@ -20,11 +20,7 @@ function updateColumns() {
         num.textContent = visibleCards.length.toString();
 
         const emptyColumnMessage = column.querySelector('.kanban-empty');
-
-        if (emptyColumnMessage) {
-            emptyColumnMessage.hidden = allCards.length > 0;
-        }
-
+        emptyColumnMessage.hidden = allCards.length > 0;
         const emptyMessage = column.querySelector('.kanban-filter-empty');
         emptyMessage.hidden = allCards.length === 0 || visibleCards.length !== 0;
     });

@@ -46,7 +46,7 @@ class AttachmentService
 
         if ($originalName === '' ||
             strlen($originalName) > 255 ||
-            preg_match('//u', $originalName) !== 1 ||
+            !mb_check_encoding($originalName, 'UTF-8') ||
             preg_match('/[\x00-\x1F\x7F]/', $originalName)) {
             throw new InvalidArgumentException(
                 'Neplatný názov súboru.'

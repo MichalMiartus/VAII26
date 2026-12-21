@@ -94,7 +94,7 @@ class AttachmentController extends AuthenticatedController
         $service = new AttachmentService();
         $path = $service->getPath($attachment);
 
-        if (!is_file($path) || !is_readable($path)) {
+        if (!is_file($path)) {
             throw new HttpException(404);
         }
 
