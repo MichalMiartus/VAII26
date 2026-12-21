@@ -6,7 +6,7 @@
 /** @var bool $canEditTasks */
 /** @var \App\Models\Project $project */
 /** @var string $csrfToken */
-
+$disabled = $canEditTasks ? '' : 'disabled';
 ?>
 
 <dialog id="task-preview"
@@ -49,7 +49,7 @@
                    name="title"
                    maxlength="255"
                    required
-                    <?= $canEditTasks ? '' : 'disabled' ?>>
+                    <?= $disabled ?>>
         </div>
 
         <div class="task-preview-section">
@@ -60,7 +60,7 @@
                       name="description"
                       rows="3"
                       maxlength="10000"
-                      <?= $canEditTasks ? '' : 'disabled' ?>
+                      <?= $disabled ?>
             ></textarea>
         </div>
 
@@ -70,7 +70,7 @@
                 <label for="task-edit-priority"
                        class="task-preview-label">Priorita</label>
 
-                <select id="task-edit-priority" name="priority" <?= $canEditTasks ? '' : 'disabled' ?>>
+                <select id="task-edit-priority" name="priority" <?= $disabled ?>>
                     <option value="low">Nízka</option>
                     <option value="medium" selected>Stredná</option>
                     <option value="high">Vysoká</option>
@@ -83,7 +83,7 @@
 
                 <select id="task-edit-status"
                         name="status"
-                        <?= $canEditTasks ? '' : 'disabled' ?>>
+                        <?= $disabled ?>>
 
                     <?php
                     foreach ($columns as $status => $label): ?>
@@ -105,7 +105,7 @@
 
                 <input type="date"
                        id="task-edit-due-date"
-                       name="due_date" <?= $canEditTasks ? '' : 'disabled' ?>>
+                       name="due_date" <?= $disabled ?>>
             </div>
 
         </div>

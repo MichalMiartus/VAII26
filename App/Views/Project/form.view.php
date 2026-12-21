@@ -20,14 +20,13 @@ $view->setLayout('vybavto');
 
     <label for="name">Názov projektu</label>
     <input type="text" id="name" name="name"
-           value="<?= e($project->getName() ?? '') ?>"
+           value="<?= e($project->getName()) ?>"
            maxlength="150" required>
 
     <label for="description">Popis projektu</label>
     <textarea id="description"
               name="description"
-              maxlength="10000"><?= e($project->getDescription() ?? '') ?>
-    </textarea>
+              maxlength="10000"><?= e($project->getDescription()) ?></textarea>
 
 
     <label for="type">Typ projektu</label>

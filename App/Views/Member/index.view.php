@@ -22,7 +22,7 @@ $view->setLayout('vybavto');
     <h1>Členovia projektu</h1>
 
     <p>
-        <?= e($project->getName() ?? '') ?>
+        <?= e($project->getName()) ?>
         · <?= count($members) ?> členov
     </p>
 

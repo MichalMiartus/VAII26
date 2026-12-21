@@ -65,6 +65,19 @@ class ProjectMember extends Model
         return $members[0] ?? null;
     }
 
+    public static function getRolesForUser(int $userId): array
+    {
+        $memberships = self::getAll('user_id = ?', [$userId]);
+
+        $roles = [];
+
+        foreach ($memberships as $membership) {
+            $roles[$membership->getProjectId()] = $membership->getRole();
+        }
+
+        return $roles;
+    }
+
     public function getUser(): ?User
     {
         return $this->getOneRelated(User::class, 'user_id');

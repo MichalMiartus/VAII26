@@ -1,6 +1,7 @@
 <?php
 
 /** @var \Framework\Support\LinkGenerator $link */
+
 /** @var \App\Models\Project[] $sidebarProjects */
 /** @var string $currentController */
 /** @var string $currentAction */
@@ -14,7 +15,7 @@
             <li>
                 <a href="<?= $link->url('home.index') ?>"
                    class="<?= $currentAction === 'index' && $currentController === 'home' ? 'active' : '' ?>"
-                    <?= $currentAction === 'index' && $currentController === 'home' ? 'aria-current="page"' : '' ?>>
+                        <?= $currentAction === 'index' && $currentController === 'home' ? 'aria-current="page"' : '' ?>>
                     Dashboard
                 </a>
             </li>
@@ -22,9 +23,9 @@
                 <a href="<?= $link->url('project.index') ?>"
                    class="<?= $currentController === 'project'
                    && $currentAction === 'index' ? 'active' : '' ?>"
-                    <?= $currentController === 'project'
-                    && $currentAction === 'index'
-                        ? 'aria-current="page"' : '' ?>>
+                        <?= $currentController === 'project'
+                        && $currentAction === 'index'
+                                ? 'aria-current="page"' : '' ?>>
                     Projekty
                 </a>
             </li>
@@ -41,19 +42,19 @@
             foreach ($sidebarProjects as $sidebarProject): ?>
                 <?php
                 $isActiveProject =
-                    $currentController === 'project'
-                    && $currentAction === 'show'
-                    && (int)($_GET['id'] ?? 0) === $sidebarProject->getId();
+                        $currentController === 'project'
+                        && $currentAction === 'show'
+                        && (int)($_GET['id'] ?? 0) === $sidebarProject->getId();
                 ?>
 
                 <li>
                     <a href="<?= $link->url('project.show', [
-                        'id' => $sidebarProject->getId()
+                            'id' => $sidebarProject->getId()
                     ]) ?>"
                        class="<?= $isActiveProject ? 'active' : '' ?>"
-                        <?= $isActiveProject ? 'aria-current="page"' : '' ?>>
+                            <?= $isActiveProject ? 'aria-current="page"' : '' ?>>
 
-                        <?= e($sidebarProject->getName() ?? '') ?>
+                        <?= e($sidebarProject->getName()) ?>
                     </a>
                 </li>
             <?php

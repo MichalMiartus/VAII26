@@ -14,7 +14,7 @@
 
     <div class="project-card-header">
         <h2 class="projects-card-title">
-            <?= e($project->getName() ?? '') ?>
+            <?= e($project->getName()) ?>
         </h2>
 
         <span class="projects-type">
@@ -50,7 +50,7 @@
                 foreach ($projectTasks as $task): ?>
                     <li>
                         <span class="projects-task-dot"></span>
-                        <?= e($task->getTitle() ?? '') ?>
+                        <?= e($task->getTitle()) ?>
                     </li>
                 <?php
                 endforeach; ?>

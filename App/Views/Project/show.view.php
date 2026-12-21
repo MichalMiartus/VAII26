@@ -39,7 +39,7 @@ $priorities = [
 
     <div class="project-header">
         <div class="project-info">
-            <h2><?= e($project->getName() ?? '') ?></h2>
+            <h2><?= e($project->getName()) ?></h2>
 
             <div class="project-role">
                 Moja rola:

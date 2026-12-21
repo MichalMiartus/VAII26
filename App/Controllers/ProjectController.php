@@ -19,17 +19,17 @@ class ProjectController extends AuthenticatedController
     {
         $userId = $this->user->getId();
         $projects = $this->getAccessibleProjects();
+        $roles = ProjectMember::getRolesForUser($userId);
 
         $projectItems = [];
 
         foreach ($projects as $project) {
+            $role = $roles[$project->getId()] ?? null;
+
             $projectItems[] = [
                 'project' => $project,
                 'tasks' => $project->getTasks(),
-                'canManageProject' => ProjectPermissions::canManageProject(
-                    $userId,
-                    $project->getId()
-                )
+                'canManageProject' => ProjectPermissions::canManageProjectForRole($role)
             ];
         }
 

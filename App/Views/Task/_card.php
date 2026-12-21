@@ -17,12 +17,12 @@ $dueDate = $task->getDueDate() ?? '';
          role="button"
          tabindex="0"
          aria-label="<?= $canEditTasks ? 'Upraviť' : 'Zobraziť' ?>
-             úlohu <?= e($task->getTitle() ?? '') ?>">
+             úlohu <?= e($task->getTitle()) ?>">
 
 
     <div class="kanban-task-heading">
         <h4 class="kanban-task-title">
-            <?= e($task->getTitle() ?? '') ?>
+            <?= e($task->getTitle()) ?>
         </h4>
     </div>
 

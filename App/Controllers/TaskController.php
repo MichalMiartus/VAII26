@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Core\AuthenticatedController;
 use App\Models\Task;
-use App\Models\Project;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 use Framework\Http\HttpException;

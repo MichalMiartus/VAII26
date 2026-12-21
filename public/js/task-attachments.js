@@ -64,8 +64,6 @@ async function loadAttachments() {
 }
 
 function renderAttachments(attachments) {
-    list.replaceChildren();
-
     message.textContent = attachments.length === 0
         ? 'Zatiaľ žiadne prílohy.'
         : '';

@@ -1,6 +1,7 @@
 <?php
 
 /** @var \Framework\Support\LinkGenerator $link */
+
 /** @var \Framework\Auth\AppUser $user */
 
 ?>
@@ -13,7 +14,7 @@
     <button type="button" class="user-menu-toggle">
         <span class="avatar"></span>
         <span class="user-name">
-                    <?= e($user->getName() ?? '') ?>
+                    <?= e($user->getName()) ?>
                 </span>
         <span class="user-menu-arrow">▼</span>
     </button>
