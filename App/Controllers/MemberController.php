@@ -10,7 +10,6 @@ use App\Models\User;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
-use App\Security\Csrf;
 
 class MemberController extends AuthenticatedController
 {
@@ -50,7 +49,6 @@ class MemberController extends AuthenticatedController
         return $this->html([
             'project' => $project,
             'members' => $members,
-            'csrfToken' => Csrf::token($session),
             'notice' => is_string($notice) ? $notice : null
         ]);
     }

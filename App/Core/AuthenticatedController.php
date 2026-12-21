@@ -30,6 +30,8 @@ abstract class AuthenticatedController extends BaseController
     {
         LayoutContext::setSidebarProjects($this->getAccessibleProjects());
 
+        $data['csrfToken'] = Csrf::token($this->app->getSession());
+
         return parent::html($data, $viewName);
     }
 

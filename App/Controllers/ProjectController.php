@@ -10,7 +10,6 @@ use Framework\Http\HttpException;
 use App\Auth\ProjectPermissions;
 use App\Models\ProjectMember;
 use Framework\DB\Connection;
-use App\Security\Csrf;
 use App\Services\AttachmentService;
 
 class ProjectController extends AuthenticatedController
@@ -34,8 +33,7 @@ class ProjectController extends AuthenticatedController
         }
 
         return $this->html([
-            'projectItems' => $projectItems,
-            'csrfToken' => Csrf::token($this->app->getSession())
+            'projectItems' => $projectItems
         ]);
     }
 
@@ -43,8 +41,7 @@ class ProjectController extends AuthenticatedController
     public function add(Request $request): Response
     {
         return $this->html([
-            'project' => new Project(),
-            'csrfToken' => Csrf::token($this->app->getSession())
+            'project' => new Project()
         ], 'form');
     }
 
@@ -120,7 +117,6 @@ class ProjectController extends AuthenticatedController
 
         return $this->html([
             'project' => $project,
-            'csrfToken' => Csrf::token($this->app->getSession()),
             'hasOtherMembers' => $hasOtherMembers
         ], 'form');
     }
@@ -179,8 +175,7 @@ class ProjectController extends AuthenticatedController
             'progress' => $progress,
             'role' => $role,
             'canEditTasks' => ProjectPermissions::canEditTasksForRole($role),
-            'canManageProject' => ProjectPermissions::canManageProjectForRole($role),
-            'csrfToken' => Csrf::token($this->app->getSession())
+            'canManageProject' => ProjectPermissions::canManageProjectForRole($role)
         ]);
     }
 
