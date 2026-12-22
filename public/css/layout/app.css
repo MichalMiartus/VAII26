@@ -59,7 +59,7 @@
     font-weight: 600;
 }
 
-.app-container > aside a:hover:not([arria-current="page"]) {
+.app-container > aside a:hover:not([aria-current="page"]) {
     background: var(--color-hover);
 }
 
