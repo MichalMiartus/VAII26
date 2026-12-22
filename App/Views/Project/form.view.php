@@ -1,9 +1,9 @@
 <?php
-/** @var \Framework\Support\View $view */
 
 /** @var \Framework\Support\LinkGenerator $link */
+
 /** @var \App\Models\Project $project */
-/** @var \App\Security\Csrf $csrfToken */
+/** @var string $csrfToken */
 ?>
 
 <h1 class="task-page-title">

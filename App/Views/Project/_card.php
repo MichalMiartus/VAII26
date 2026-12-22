@@ -25,7 +25,7 @@
     </div>
 
     <?php
-    if ($project->getDescription()): ?>
+    if ($project->getDescription() !== null): ?>
         <p class="projects-description"><?= e($project->getDescription()) ?></p>
     <?php
     endif; ?>

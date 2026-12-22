@@ -1,8 +1,7 @@
 <?php
 
-/** @var \Framework\Support\View $view */
-
 /** @var \Framework\Support\LinkGenerator $link */
+
 /** @var \App\Models\Project $project */
 /** @var array $members */
 /** @var string $csrfToken */
@@ -101,7 +100,11 @@
                 <?php
                 else: ?>
 
-                    <form class="member-role-form"
+                    <?php
+                    $formId = 'member-role-' . (int)$member['user_id']; ?>
+
+                    <form id="<?= $formId ?>"
+                          class="member-role-form"
                           method="post"
                           action="<?= e($link->url('member.changeRole')) ?>">
 
@@ -138,32 +141,14 @@
 
                     </form>
 
-
-                    <form class="member-remove-form"
-                          method="post"
-                          action="<?= e($link->url('member.remove')) ?>">
-
-                        <input type="hidden"
-                               name="csrf_token"
-                               value="<?= e($csrfToken) ?>">
-
-                        <input type="hidden"
-                               name="project_id"
-                               value="<?= (int)$project->getId() ?>">
-
-                        <input type="hidden"
-                               name="user_id"
-                               value="<?= (int)$member['user_id'] ?>">
-
-                        <button type="submit"
-                                class="member-remove-button"
-                                data-confirm-title="Odstrániť člena?"
-                                data-confirm="Naozaj chceš odstrániť tohto člena z projektu?">
-                            Odstrániť
-                        </button>
-
-                    </form>
-
+                    <button type="submit"
+                            class="member-remove-button"
+                            form="<?= $formId ?>"
+                            formaction="<?= e($link->url('member.remove')) ?>"
+                            data-confirm-title="Odstrániť člena?"
+                            data-confirm="Naozaj chceš odstrániť tohto člena z projektu?">
+                        Odstrániť
+                    </button>
 
                 <?php
                 endif; ?>

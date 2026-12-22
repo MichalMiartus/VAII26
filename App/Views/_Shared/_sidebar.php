@@ -14,17 +14,14 @@
         <ul>
             <li>
                 <a href="<?= $link->url('home.index') ?>"
-                   class="<?= $currentAction === 'index' && $currentController === 'home' ? 'active' : '' ?>"
-                        <?= $currentAction === 'index' && $currentController === 'home' ? 'aria-current="page"' : '' ?>>
+                        <?= $currentAction === 'index' && $currentController === 'home'
+                                ? 'aria-current="page"' : '' ?>>
                     Dashboard
                 </a>
             </li>
             <li>
                 <a href="<?= $link->url('project.index') ?>"
-                   class="<?= $currentController === 'project'
-                   && $currentAction === 'index' ? 'active' : '' ?>"
-                        <?= $currentController === 'project'
-                        && $currentAction === 'index'
+                        <?= $currentController === 'project' && $currentAction === 'index'
                                 ? 'aria-current="page"' : '' ?>>
                     Projekty
                 </a>
@@ -51,9 +48,7 @@
                     <a href="<?= $link->url('project.show', [
                             'id' => $sidebarProject->getId()
                     ]) ?>"
-                       class="<?= $isActiveProject ? 'active' : '' ?>"
                             <?= $isActiveProject ? 'aria-current="page"' : '' ?>>
-
                         <?= e($sidebarProject->getName()) ?>
                     </a>
                 </li>

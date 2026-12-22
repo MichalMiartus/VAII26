@@ -1,7 +1,7 @@
 <?php
-/** @var \Framework\Support\View $view */
 
 /** @var \Framework\Support\LinkGenerator $link */
+
 /** @var array $projectItems */
 /** @var string $csrfToken */
 ?>

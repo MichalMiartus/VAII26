@@ -1,7 +1,6 @@
 <?php
-/** @var \Framework\Support\View $view */
-
 /** @var string $role */
+
 /** @var bool $canEditTasks */
 /** @var bool $canManageProject */
 /** @var \Framework\Auth\AppUser $user */
@@ -51,7 +50,7 @@ $priorities = [
             </p>
 
             <?php
-            if ($project->getDescription()): ?>
+            if ($project->getDescription() !== null): ?>
                 <p><?= e($project->getDescription()) ?></p>
             <?php
             endif; ?>

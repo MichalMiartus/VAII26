@@ -54,13 +54,10 @@ class TaskController extends AuthenticatedController
             throw new HttpException(403);
         }
 
-        $id = $this->requireFormId($request->post('id'));
-
         $wantsJson = $request->wantsJson();
+        $idInput = $request->post('id');
 
-        if ($wantsJson && $id <= 0) {
-            throw new HttpException(400);
-        }
+        $id = $wantsJson ? $this->requirePositiveId($idInput) : $this->requireFormId($idInput);
 
         if ($id > 0) {
             $task = $this->requireExistingTask($id);

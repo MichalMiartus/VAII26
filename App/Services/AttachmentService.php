@@ -36,7 +36,7 @@ class AttachmentService
         return self::STORAGE_PATH . '/' . $attachment->getId();
     }
 
-    public function upload(UploadedFile $file, Task $task, int $userId): Attachment
+    public function upload(UploadedFile $file, Task $task, int $userId): void
     {
         $mimeType = $this->validate($file);
 
@@ -95,8 +95,6 @@ class AttachmentService
             }
 
             $connection->commit();
-
-            return $attachment;
         } catch (Throwable $e) {
             if ($connection->inTransaction()) {
                 $connection->rollBack();
@@ -119,7 +117,7 @@ class AttachmentService
         return $this->deleteFile($attachment);
     }
 
-    public function deleteFile(Attachment $attachment): bool
+    private function deleteFile(Attachment $attachment): bool
     {
         $path = $this->getPath($attachment);
 

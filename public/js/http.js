@@ -15,7 +15,11 @@ export async function fetchJson(url, options = {}) {
     const result = await response.json().catch(() => null);
 
     if (!response.ok || !result?.success) {
-        throw new Error(result?.message ?? `HTTP ${response.status}`);
+        const fallback = response.ok
+            ? 'Server nevrátil očakávanú odpoveď. Skontroluj prihlásenie.'
+            : `HTTP ${response.status}`;
+
+        throw new Error(result?.message ?? fallback);
     }
 
     return result;

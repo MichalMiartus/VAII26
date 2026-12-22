@@ -1,7 +1,6 @@
 <?php
 /** @var \Framework\Support\LinkGenerator $link */
 
-/** @var \Framework\Support\View $view */
 /** @var int $activeTasks */
 /** @var int $inProgressTasks */
 /** @var int $completedTasks */

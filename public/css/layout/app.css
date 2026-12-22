@@ -53,13 +53,13 @@
     line-height: 20px;
 }
 
-.app-container > aside a.active {
+.app-container > aside a[aria-current="page"] {
     color: var(--color-text);
     background: var(--color-active);
     font-weight: 600;
 }
 
-.app-container > aside a:hover:not(.active) {
+.app-container > aside a:hover:not([arria-current="page"]) {
     background: var(--color-hover);
 }
 
