@@ -3,10 +3,12 @@
 /** @var \App\Models\Task $task */
 
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var array $assignableMembers */
 /** @var bool $canEditTasks */
 /** @var array $priorities */
 $description = trim($task->getDescription() ?? '');
 $dueDate = $task->getDueDate() ?? '';
+$assigneeName = $assignableMembers[$task->getAssignedMemberId() ?? 0] ?? '';
 ?>
 
 <article class="task-card"
@@ -14,6 +16,7 @@ $dueDate = $task->getDueDate() ?? '';
          data-priority="<?= e($task->getPriority()) ?>"
          data-due-date="<?= e($dueDate) ?>"
          data-status="<?= e($task->getStatus()) ?>"
+         data-assigned-member-id="<?= $task->getAssignedMemberId() ?? '' ?>"
          role="button"
          tabindex="0"
          aria-label="<?= $canEditTasks ? 'Upraviť' : 'Zobraziť' ?>
@@ -27,6 +30,10 @@ $dueDate = $task->getDueDate() ?? '';
     </div>
 
     <p class="kanban-task-description" <?= $description === '' ? 'hidden' : '' ?>><?= e($description) ?></p>
+
+    <p class="kanban-task-assignee" <?= $assigneeName === '' ? 'hidden' : '' ?>>
+        Priradené: <span><?= e($assigneeName) ?></span>
+    </p>
 
     <div class="kanban-task-bottom">
 

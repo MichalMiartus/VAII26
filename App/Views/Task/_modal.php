@@ -3,6 +3,7 @@
 /** @var \Framework\Support\LinkGenerator $link */
 
 /** @var array $columns */
+/** @var array $assignableMembers */
 /** @var bool $canEditTasks */
 /** @var \App\Models\Project $project */
 /** @var string $csrfToken */
@@ -108,6 +109,29 @@ $disabled = $canEditTasks ? '' : 'disabled';
                        name="due_date" <?= $disabled ?>>
             </div>
 
+        </div>
+
+        <div class="task-preview-section">
+            <label for="task-edit-assignee"
+                   class="task-preview-label">
+                Priradené používateľovi
+            </label>
+
+            <select id="task-edit-assignee"
+                    name="assigned_member_id"
+                    <?= $disabled ?>>
+
+                <option value="">Nepriradené</option>
+
+                <?php foreach ($assignableMembers as $memberId => $name): ?>
+
+                    <option value="<?= (int)$memberId ?>">
+                        <?= e($name) ?>
+                    </option>
+
+                <?php endforeach; ?>
+
+            </select>
         </div>
 
     </form>

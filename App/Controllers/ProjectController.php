@@ -167,6 +167,20 @@ class ProjectController extends AuthenticatedController
 
         $progress = $totalTasks > 0 ? round($completedTasks / $totalTasks * 100) : 0;
 
+        $assignableMembers = [];
+
+        foreach ($project->getMembers() as $member) {
+            if (!ProjectPermissions::canEditTasksForRole($member->getRole())) {
+                continue;
+            }
+
+            $memberUser = $member->getUser();
+
+            if ($memberUser !== null) {
+                $assignableMembers[$member->getId()] = $memberUser->getName();
+            }
+        }
+
         return $this->html([
             'project' => $project,
             'tasksByStatus' => $tasksByStatus,
@@ -175,7 +189,8 @@ class ProjectController extends AuthenticatedController
             'progress' => $progress,
             'role' => $role,
             'canEditTasks' => ProjectPermissions::canEditTasksForRole($role),
-            'canManageProject' => ProjectPermissions::canManageProjectForRole($role)
+            'canManageProject' => ProjectPermissions::canManageProjectForRole($role),
+            'assignableMembers' => $assignableMembers
         ]);
     }
 

@@ -9,6 +9,7 @@ use Framework\Http\Responses\Response;
 use Framework\Http\HttpException;
 use App\Auth\ProjectPermissions;
 use App\Services\AttachmentService;
+use App\Models\ProjectMember;
 
 class TaskController extends AuthenticatedController
 {
@@ -69,6 +70,21 @@ class TaskController extends AuthenticatedController
             $task = new Task();
         }
 
+        $assignedMemberInput = $request->post('assigned_member_id');
+        $assignedMemberId = null;
+        $member = null;
+
+        if ($assignedMemberInput !== '') {
+            $assignedMemberId = $this->requirePositiveId($assignedMemberInput);
+
+            $member = ProjectMember::getOne($assignedMemberId);
+
+            if ($member === null
+                || $member->getProjectId() !== $projectId
+                || !ProjectPermissions::canEditTasksForRole($member->getRole())) {
+                throw new HttpException(400);
+            }
+        }
 
         $task->setTitle($title);
         $task->setDescription($description === '' ? null : $description);
@@ -76,6 +92,7 @@ class TaskController extends AuthenticatedController
         $task->setPriority($priority);
         $task->setDueDate($dueDate === '' ? null : $dueDate);
         $task->setProjectId($projectId);
+        $task->setAssignedMemberId($assignedMemberId);
 
         $task->save();
 
@@ -88,7 +105,9 @@ class TaskController extends AuthenticatedController
                     'description' => $task->getDescription(),
                     'status' => $task->getStatus(),
                     'priority' => $task->getPriority(),
-                    'due_date' => $task->getDueDate()
+                    'due_date' => $task->getDueDate(),
+                    'assigned_member_id' => $task->getAssignedMemberId(),
+                    'assigned_member_name' => $member?->getUser()?->getName()
                 ]
             ]);
         }

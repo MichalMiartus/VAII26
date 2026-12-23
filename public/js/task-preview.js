@@ -20,6 +20,7 @@ const taskPreviewDescription = document.getElementById('task-edit-description');
 const taskPreviewPriority = document.getElementById('task-edit-priority');
 const taskPreviewStatus = document.getElementById('task-edit-status');
 const taskPreviewDueDate = document.getElementById('task-edit-due-date');
+const taskPreviewAssignee = document.getElementById('task-edit-assignee');
 const taskEditForm = document.getElementById('task-edit-form');
 
 const createTaskButton = document.getElementById('task-create');
@@ -56,6 +57,7 @@ function updateTaskCard(taskCard, task) {
     taskCard.dataset.priority = task.priority;
     taskCard.dataset.dueDate = dueDate;
     taskCard.dataset.status = task.status;
+    taskCard.dataset.assignedMemberId = task.assigned_member_id ?? '';
 
     taskCard.querySelector('.kanban-task-title').textContent = task.title;
     taskCard.setAttribute('aria-label', `Upraviť úlohu ${task.title}`);
@@ -64,6 +66,12 @@ function updateTaskCard(taskCard, task) {
 
     description.textContent = task.description ?? '';
     description.hidden = description.textContent === '';
+
+    const assignee = taskCard.querySelector('.kanban-task-assignee');
+    const assigneeName = task.assigned_member_name ?? '';
+
+    assignee.querySelector('span').textContent = assigneeName;
+    assignee.hidden = assigneeName === '';
 
     const priority = taskCard.querySelector('.task-priority');
 
@@ -157,6 +165,7 @@ taskCards.forEach(taskCard => {
         taskPreviewPriority.value = taskCard.dataset.priority;
         taskPreviewStatus.value = taskCard.dataset.status;
         taskPreviewDueDate.value = taskCard.dataset.dueDate;
+        taskPreviewAssignee.value = taskCard.dataset.assignedMemberId;
 
         openAttachments(taskPreviewId.value);
         dialog.showModal();

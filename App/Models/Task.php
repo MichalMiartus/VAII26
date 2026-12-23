@@ -14,6 +14,8 @@ class Task extends Model
     protected ?string $due_date = null;
     protected ?int $project_id = null;
 
+    protected ?int $assigned_member_id = null;
+
     public function getTitle(): ?string
     {
         return $this->title;
@@ -82,5 +84,15 @@ class Task extends Model
     public function getAttachments(): array
     {
         return $this->getAllRelated(Attachment::class, 'task_id');
+    }
+
+    public function getAssignedMemberId(): ?int
+    {
+        return $this->assigned_member_id;
+    }
+
+    public function setAssignedMemberId(?int $assignedMemberId): void
+    {
+        $this->assigned_member_id = $assignedMemberId;
     }
 }

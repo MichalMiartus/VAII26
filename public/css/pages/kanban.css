@@ -199,7 +199,8 @@
 }
 
 .kanban-task-description[hidden],
-.kanban-task-due[hidden] {
+.kanban-task-due[hidden],
+.kanban-task-assignee[hidden] {
     display: none;
 }
 
@@ -340,6 +341,12 @@
 .project-role strong {
     color: #222;
     font-weight: 600;
+}
+
+.kanban-task-assignee {
+    color: var(--color-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
 }
 
 
