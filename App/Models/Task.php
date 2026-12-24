@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Framework\Core\Model;
+use Framework\DB\Connection;
 
 class Task extends Model
 {
@@ -94,5 +95,16 @@ class Task extends Model
     public function setAssignedMemberId(?int $assignedMemberId): void
     {
         $this->assigned_member_id = $assignedMemberId;
+    }
+
+    public static function unassignMember(int $memberId): void
+    {
+        $stmt = Connection::getInstance()->prepare(
+            'UPDATE tasks
+                 SET assigned_member_id = NULL
+                 WHERE assigned_member_id = ?'
+        );
+
+        $stmt->execute([$memberId]);
     }
 }

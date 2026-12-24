@@ -10,6 +10,8 @@ use App\Models\User;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
+use App\Models\Task;
+use Framework\DB\Connection;
 
 class MemberController extends AuthenticatedController
 {
@@ -102,8 +104,25 @@ class MemberController extends AuthenticatedController
 
         $member = $this->requireEditableMember($projectId, $request->post('user_id'));
 
-        $member->setRole($newRole);
-        $member->save();
+        $connection = Connection::getInstance();
+        $connection->beginTransaction();
+
+        try {
+            $member->setRole($newRole);
+            $member->save();
+
+            if ($newRole === 'viewer') {
+                Task::unassignMember($member->getId());
+            }
+
+            $connection->commit();
+        } catch (\Throwable $e) {
+            if ($connection->inTransaction()) {
+                $connection->rollBack();
+            }
+
+            throw $e;
+        }
 
         return $this->redirectWithNotice($projectId, 'Rola člena bola úspešne zmenená.');
     }
